@@ -29,7 +29,8 @@ jobs:
         run: |
           if [ ! -d "android/app" ]; then
             flutter create --platforms=android --org com.example.shiftboard --project-name shift_board_app .
-          fi -rf test
+          fi 
+          rm -rf test
 
       - name: Analyze code
         run: flutter analyze lib
