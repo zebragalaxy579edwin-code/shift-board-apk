@@ -1,0 +1,51 @@
+name: Build Release APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Verify Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate Android scaffolding if missing
+        run: |
+          if [ ! -d "android/app" ]; then
+            flutter create --platforms=android --org com.example.shiftboard --project-name shift_board_app .
+          fi
+
+      - name: Analyze code
+        run: flutter analyze
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload release APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shift-board-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Clean up signing secrets
+        if: always()
+        run: |
+          rm -f android/app/upload-keystore.jks android/key.properties
