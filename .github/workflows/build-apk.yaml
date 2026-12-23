@@ -1,4 +1,4 @@
-name: Dart Format & Analyze
+name: Build Release APK
 
 on:
   push:
@@ -13,9 +13,9 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -30,8 +30,57 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Format code
-        run: dart format --page-width 80 lib/main.dart
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed --page-width 80 lib/main.dart
 
       - name: Analyze project
         run: flutter analyze
+
+      - name: Verify and decode Android release keystore
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            mkdir -p android/app
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.jks
+            echo "has_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Release keystore secrets not fully set; will fall back to debug signing."
+            echo "has_signing=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK (PRs or missing secrets)
+        if: github.event_name == 'pull_request' || steps.keystore.outputs.has_signing != 'true'
+        run: flutter build apk --debug
+
+      - name: Build Release APK
+        if: github.event_name != 'pull_request' && steps.keystore.outputs.has_signing == 'true'
+        env:
+          ANDROID_KEYSTORE_PATH: app/release-keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: flutter build apk --release
+
+      - name: Upload Debug APK artifact
+        if: github.event_name == 'pull_request' || steps.keystore.outputs.has_signing != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shift-board-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload Release APK artifact
+        if: github.event_name != 'pull_request' && steps.keystore.outputs.has_signing == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shift-board-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
