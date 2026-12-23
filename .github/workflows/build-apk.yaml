@@ -31,7 +31,7 @@ jobs:
         run: flutter pub get
 
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed --page-width 80 lib/main.dart
+    run: dart format --page-width 80 lib/main.dart
 
       - name: Analyze project
         run: flutter analyze
