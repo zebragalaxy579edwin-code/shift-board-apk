@@ -1,4 +1,4 @@
-name: Build Release APK
+name: Dart Format & Analyze
 
 on:
   push:
@@ -13,35 +13,19 @@ permissions:
   contents: read
 
 jobs:
-  build-apk:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-
 
       - name: Install dependencies
         run: flutter pub get
@@ -51,56 +35,3 @@ jobs:
 
       - name: Analyze project
         run: flutter analyze
-
-      - name: Verify and decode Android release keystore
-        if: github.event_name != 'pull_request'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
-          ANDROID_KEYSTORE_PASSWORD_KEY: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          for var in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEYSTORE_ALIAS ANDROID_KEYSTORE_PASSWORD_KEY; do
-            if [ -z "${!var}" ]; then
-              echo "Missing required secret: $var"
-              exit 1
-            fi
-          done
-          mkdir -p android/app
-          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > android/app/release-keystore.jks
-
-      - name: Build APK
-        env:
-          ANDROID_KEYSTORE_PATH: release-keystore.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            flutter build apk --debug
-          else
-            flutter build apk --release
-          fi
-
-      - name: Clean up decoded keystore
-        if: always()
-        run: rm -f android/app/release-keystore.jks
-
-      - name: Upload debug APK artifact (PR)
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: shift-board-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload release APK artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: shift-board-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
