@@ -25,7 +25,12 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: true
+          cache: false
+
+      - name: Clean stale Gradle and Flutter caches
+        run: |
+          rm -rf .gradle android/.gradle android/app/.gradle android/build build
+          rm -rf "$HOME/.gradle/caches/transforms-*" "$HOME/.gradle/caches/journal-1" || true
 
       - name: Install dependencies
         run: flutter pub get
