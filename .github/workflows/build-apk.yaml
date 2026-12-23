@@ -54,7 +54,15 @@ jobs:
           fi
 
       - name: Ensure Gradle wrapper is executable
-        run: chmod +x android/gradlew
+        run: |
+          ls -la android || true
+          if [ ! -f android/gradlew ]; then
+            flutter create --platforms=android \
+              --org com.zebragalaxy.shiftboard \
+              --project-name shift_board_app \
+              .
+          fi
+          chmod +x android/gradlew
 
       - name: Build Debug APK (PRs or missing secrets)
         if: github.event_name == 'pull_request' || steps.keystore.outputs.has_signing != 'true'
