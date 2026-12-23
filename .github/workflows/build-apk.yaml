@@ -4,14 +4,28 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -19,33 +33,32 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Verify Flutter version
-        run: flutter --version
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate Android scaffolding if missing
-        run: |
-          if [ ! -d "android/app" ]; then
-            flutter create --platforms=android --org com.example.shiftboard --project-name shift_board_app .
-          fi 
-          rm -rf test
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib/main.dart
 
-      - name: Analyze code
-        run: flutter analyze lib
+      - name: Analyze project
+        run: flutter analyze
 
       - name: Build release APK
         run: flutter build apk --release
 
-      - name: Upload release APK
-        if: success()
+      - name: Upload release APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: shift-board-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
-
-      - name: Clean up signing secrets
-        if: always()
-        run: |
-          rm -f android/app/upload-keystore.jks android/key.properties
+          if-no-files-found: error
+          retention-days: 14
