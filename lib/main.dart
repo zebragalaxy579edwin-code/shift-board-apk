@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:cupertino_ui/cupertino_ui.dart' as cupertino_ui;
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
-import 'package:material_ui/material_ui.dart';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
   runApp(const ShiftBoardApp());
@@ -18,15 +17,11 @@ class ShiftBoardApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: '海樂軒排班白板V0.5',
       locale: const Locale('zh', 'TW'),
-      supportedLocales: const [
-        Locale('zh', 'TW'),
-        Locale('zh'),
-        Locale('en'),
-      ],
+      supportedLocales: const [Locale('zh', 'TW'), Locale('zh'), Locale('en')],
       localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
-        cupertino_ui.GlobalCupertinoLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
       ],
       home: const LoginGatePage(),
     );
@@ -36,21 +31,14 @@ class ShiftBoardApp extends StatelessWidget {
 class SavedBranchSession {
   static const String defaultPin = '1234';
 
-  static const List<String> supportedBranches = [
-    '探吉-北大',
-    '探吉-竹北',
-    '菜園旗艦店',
-  ];
+  static const List<String> supportedBranches = ['菜園旗艦店', '探吉-北大', '探吉-竹北'];
 
-  static const List<String> departments = [
-    '內場',
-    '外場',
-  ];
+  static const List<String> departments = ['外場', '內場'];
 
   static const List<String> gardenFlagshipSupervisors = [
+    'Ricky-紳哥',
     '吳傳民',
     '白勝安',
-    'Ricky-紳哥',
   ];
 
   static const List<String> standardBranchSupervisors = [
@@ -75,17 +63,17 @@ class SavedBranchSession {
     return standardBranchSupervisors;
   }
 
-  static String branchName = '探吉-北大';
-  static String department = '內場';
+  static String branchName = '菜園旗艦店';
+  static String department = '外場';
   static String operatorName = 'Ricky-紳哥';
   static String presetId = 'lunch';
   static DateTime selectedDate = DateTime(2026, 12, 19);
   static bool rememberBranch = true;
 
   static final Map<String, String> branchPins = <String, String>{
+    '菜園旗艦店': '1234',
     '探吉-北大': '1234',
     '探吉-竹北': '1234',
-    '菜園旗艦店': '1234',
   };
 
   static final Set<String> verifiedBranches = <String>{};
@@ -288,7 +276,7 @@ class BranchRosterPresets {
               StaffTag(name: '許哲維', roles: ['菜口吧檯']),
             ],
             '09:30|二樓': [
-              StaffTag(name: '簡珮珊', roles: ['飯菜統籌'])
+              StaffTag(name: '簡珮珊', roles: ['飯菜統籌']),
             ],
             '09:30|三樓': [],
             '11:00|一樓': [
@@ -301,7 +289,7 @@ class BranchRosterPresets {
             '11:30|二樓': [],
             '11:30|三樓': [],
             '12:00|一樓': [
-              StaffTag(name: '蕭柏翰', roles: ['巡樓層'])
+              StaffTag(name: '蕭柏翰', roles: ['巡樓層']),
             ],
             '12:00|二樓': [],
             '12:00|三樓': [],
@@ -317,14 +305,7 @@ class BranchRosterPresets {
 
       case '菜園旗艦店':
         return BranchRosterPreset(
-          timeSlots: [
-            '09:30',
-            '10:30',
-            '11:00',
-            '12:00',
-            '12:30',
-            '13:00',
-          ],
+          timeSlots: ['09:30', '10:30', '11:00', '12:00', '12:30', '13:00'],
           preferredLeaveOrder: [
             '李子瑄',
             '趙  燦',
@@ -367,29 +348,15 @@ class BranchRosterPresets {
               StaffTag(name: '古耀文', roles: ['小菜廚', '服儀檢查']),
             ],
             '09:30|二樓': [
-              StaffTag(name: '彭鳳珠', roles: ['飯菜統籌'])
+              StaffTag(name: '彭鳳珠', roles: ['飯菜統籌']),
             ],
             '09:30|三樓': [StaffTag(name: '蔡珈欣')],
             '10:30|一樓': [
-              StaffTag(
-                name: '趙  燦',
-                roles: ['領檯'],
-                color: Color(0xFFFEE2E2),
-              ),
-              StaffTag(
-                name: '邱筠傑',
-                roles: ['巡樓層'],
-                color: Color(0xFFDBEAFE),
-              ),
-              StaffTag(
-                name: '陳美杏',
-                roles: ['外帶'],
-                color: Color(0xFFDCFCE7),
-              ),
+              StaffTag(name: '趙  燦', roles: ['領檯'], color: Color(0xFFFEE2E2)),
+              StaffTag(name: '邱筠傑', roles: ['巡樓層'], color: Color(0xFFDBEAFE)),
+              StaffTag(name: '陳美杏', roles: ['外帶'], color: Color(0xFFDCFCE7)),
             ],
-            '10:30|二樓': [
-              StaffTag(name: '曹雅婷', color: Color(0xFFFEE2E2)),
-            ],
+            '10:30|二樓': [StaffTag(name: '曹雅婷', color: Color(0xFFFEE2E2))],
             '10:30|三樓': [StaffTag(name: '黃靖棱')],
             '11:00|一樓': [
               StaffTag(name: '張晏青'),
@@ -397,22 +364,12 @@ class BranchRosterPresets {
               StaffTag(name: '白勝安', roles: ['開班巡檢']),
             ],
             '11:00|二樓': [StaffTag(name: '劉長恩')],
-            '11:00|三樓': [
-              StaffTag(name: '盧思雯'),
-              StaffTag(name: '林苡甄'),
-            ],
-            '12:00|一樓': [
-              StaffTag(name: '朱冠宇'),
-              StaffTag(name: '邱鈺芝'),
-            ],
-            '12:00|二樓': [
-              StaffTag(name: '鍾子葳', color: Color(0xFFFEF3C7)),
-            ],
+            '11:00|三樓': [StaffTag(name: '盧思雯'), StaffTag(name: '林苡甄')],
+            '12:00|一樓': [StaffTag(name: '朱冠宇'), StaffTag(name: '邱鈺芝')],
+            '12:00|二樓': [StaffTag(name: '鍾子葳', color: Color(0xFFFEF3C7))],
             '12:00|三樓': [StaffTag(name: '吳昌展')],
             '12:30|一樓': [StaffTag(name: '韋昌輝')],
-            '13:00|一樓': [
-              StaffTag(name: '鄧絜安', color: Color(0xFFFFEDD5)),
-            ],
+            '13:00|一樓': [StaffTag(name: '鄧絜安', color: Color(0xFFFFEDD5))],
             'LOGISTICS': [
               StaffTag(name: '孫千雯', roles: ['後勤支援']),
             ],
@@ -452,7 +409,7 @@ class BranchRosterPresets {
               StaffTag(name: '黃俊傑', roles: ['菜口吧檯']),
             ],
             '09:30|二樓': [
-              StaffTag(name: '楊雅筑', roles: ['飯菜統籌'])
+              StaffTag(name: '楊雅筑', roles: ['飯菜統籌']),
             ],
             '09:30|三樓': [],
             '10:30|一樓': [
@@ -462,7 +419,7 @@ class BranchRosterPresets {
             '10:30|二樓': [StaffTag(name: '蔡明翰')],
             '10:30|三樓': [],
             '11:00|一樓': [
-              StaffTag(name: '李姿穎', roles: ['開班巡檢'])
+              StaffTag(name: '李姿穎', roles: ['開班巡檢']),
             ],
             '11:00|二樓': [],
             '11:00|三樓': [StaffTag(name: '郭承翰')],
@@ -573,8 +530,9 @@ class _LoginGatePageState extends State<LoginGatePage> {
         ? savedDept
         : SavedBranchSession.departments.first;
 
-    final supervisors =
-        SavedBranchSession.supervisorsForBranch(_selectedBranch);
+    final supervisors = SavedBranchSession.supervisorsForBranch(
+      _selectedBranch,
+    );
     final savedOperator =
         _rememberBranch ? SavedBranchSession.operatorName : supervisors.first;
     _selectedOperator =
@@ -634,93 +592,6 @@ class _LoginGatePageState extends State<LoginGatePage> {
     );
     if (picked != null && mounted) {
       setState(() => _selectedDate = picked);
-    }
-  }
-
-  Future<void> _showChangePinDialog() async {
-    final branch = SavedBranchSession.normalizeBranch(_selectedBranch);
-    final currentPinCheckController = TextEditingController();
-    final newPinController = TextEditingController();
-    String? dialogError;
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          return AlertDialog(
-            title: Text('修改「$branch」PIN 碼'),
-            content: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320, maxHeight: 240),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: currentPinCheckController,
-                      obscureText: true,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: '目前 PIN 碼',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: newPinController,
-                      obscureText: true,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: '新 PIN 碼（至少 4 碼）',
-                        errorText: dialogError,
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('取消'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  final expected = SavedBranchSession.pinForBranch(branch);
-                  final currentEntered = currentPinCheckController.text.trim();
-                  final nextPin = newPinController.text.trim();
-
-                  if (currentEntered != expected) {
-                    setDialogState(() => dialogError = '目前 PIN 碼不正確');
-                    return;
-                  }
-                  if (nextPin.length < 4) {
-                    setDialogState(() => dialogError = '新 PIN 碼至少需 4 碼');
-                    return;
-                  }
-
-                  SavedBranchSession.setPinForBranch(branch, nextPin);
-                  Navigator.pop(context, true);
-                },
-                child: const Text('更新 PIN'),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-
-    currentPinCheckController.dispose();
-    newPinController.dispose();
-
-    if (saved == true && mounted) {
-      _pinController.clear();
-      setState(() => _pinError = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('已更新「$branch」的 PIN 碼')),
-      );
     }
   }
 
@@ -849,8 +720,16 @@ class _LoginGatePageState extends State<LoginGatePage> {
 
   @override
   Widget build(BuildContext context) {
-    final branchSupervisors =
-        SavedBranchSession.supervisorsForBranch(_selectedBranch);
+    const double fieldHeight = 44;
+    const sharedInputDecoration = InputDecoration(
+      border: OutlineInputBorder(),
+      isDense: true,
+      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    );
+
+    final branchSupervisors = SavedBranchSession.supervisorsForBranch(
+      _selectedBranch,
+    );
     final currentOperator = branchSupervisors.contains(_selectedOperator)
         ? _selectedOperator
         : branchSupervisors.first;
@@ -876,81 +755,103 @@ class _LoginGatePageState extends State<LoginGatePage> {
           final isCompact = constraints.maxWidth < 560;
           final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-          final branchField = DropdownButtonFormField<String>(
-            key: ValueKey('branch-$_selectedBranch'),
-            initialValue: _selectedBranch,
-            menuMaxHeight: 240,
-            decoration: const InputDecoration(
-              labelText: '分店名稱',
-              border: OutlineInputBorder(),
-              isDense: true,
+          final branchField = SizedBox(
+            height: fieldHeight,
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('branch-$_selectedBranch'),
+              initialValue: _selectedBranch,
+              isExpanded: true,
+              menuMaxHeight: 240,
+              decoration: sharedInputDecoration.copyWith(labelText: '分店名稱'),
+              items: SavedBranchSession.supportedBranches
+                  .map(
+                    (b) => DropdownMenuItem<String>(value: b, child: Text(b)),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) _onBranchSelected(value);
+              },
             ),
-            items: SavedBranchSession.supportedBranches
-                .map(
-                  (b) => DropdownMenuItem<String>(
-                    value: b,
-                    child: Text(b),
-                  ),
-                )
-                .toList(),
-            onChanged: (value) {
-              if (value != null) _onBranchSelected(value);
-            },
           );
 
-          final operatorField = DropdownButtonFormField<String>(
-            key: ValueKey('operator-$_selectedBranch-$currentOperator'),
-            initialValue: currentOperator,
-            menuMaxHeight: 240,
-            decoration: const InputDecoration(
-              labelText: '主管名稱',
-              border: OutlineInputBorder(),
-              isDense: true,
+          final operatorField = SizedBox(
+            height: fieldHeight,
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('operator-$_selectedBranch-$currentOperator'),
+              initialValue: currentOperator,
+              isExpanded: true,
+              menuMaxHeight: 240,
+              decoration: sharedInputDecoration.copyWith(labelText: '主管名稱'),
+              items: branchSupervisors
+                  .map(
+                    (name) => DropdownMenuItem<String>(
+                      value: name,
+                      child: Text(name),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedOperator = value);
+                }
+              },
             ),
-            items: branchSupervisors
-                .map(
-                  (name) => DropdownMenuItem<String>(
-                    value: name,
-                    child: Text(name),
-                  ),
-                )
-                .toList(),
-            onChanged: (value) {
-              if (value != null) {
-                setState(() => _selectedOperator = value);
-              }
-            },
           );
 
-          final pinField = TextField(
-            controller: _pinController,
-            obscureText: _obscurePin,
-            keyboardType: TextInputType.number,
-            onSubmitted: (_) => _enterBoard(),
-            onChanged: (_) {
-              if (_pinError != null) {
-                setState(() => _pinError = null);
-              }
-            },
-            decoration: InputDecoration(
-              labelText: '請輸入PIN碼',
-              border: const OutlineInputBorder(),
-              isDense: true,
-              suffixIcon: IconButton(
-                tooltip: _obscurePin ? '顯示 PIN' : '隱藏 PIN',
-                onPressed: () => setState(() => _obscurePin = !_obscurePin),
-                icon: Icon(
-                  _obscurePin ? Icons.visibility : Icons.visibility_off,
-                  size: 18,
+          final pinField = SizedBox(
+            height: fieldHeight,
+            child: TextField(
+              controller: _pinController,
+              obscureText: _obscurePin,
+              keyboardType: TextInputType.number,
+              onSubmitted: (_) => _enterBoard(),
+              onChanged: (_) {
+                if (_pinError != null) {
+                  setState(() => _pinError = null);
+                }
+              },
+              decoration: sharedInputDecoration.copyWith(
+                labelText: '請輸入PIN碼',
+                suffixIcon: IconButton(
+                  tooltip: _obscurePin ? '顯示 PIN' : '隱藏 PIN',
+                  onPressed: () => setState(() => _obscurePin = !_obscurePin),
+                  icon: Icon(
+                    _obscurePin ? Icons.visibility : Icons.visibility_off,
+                    size: 18,
+                  ),
                 ),
               ),
             ),
           );
 
-          final changePinButton = OutlinedButton.icon(
-            onPressed: _showChangePinDialog,
-            icon: const Icon(Icons.lock_reset, size: 18),
-            label: const Text('修改 PIN'),
+          final rememberCheckbox = SizedBox(
+            height: fieldHeight,
+            child: Material(
+              type: MaterialType.transparency,
+              clipBehavior: Clip.antiAlias,
+              borderRadius: BorderRadius.circular(6),
+              child: CheckboxListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                controlAffinity: ListTileControlAffinity.leading,
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                title: const Text(
+                  '記住分店設定',
+                  style: TextStyle(fontSize: 12.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                value: _rememberBranch,
+                onChanged: (v) {
+                  final enabled = v ?? true;
+                  setState(() {
+                    _rememberBranch = enabled;
+                    SavedBranchSession.rememberBranch = enabled;
+                  });
+                  _syncPinForCurrentBranch();
+                },
+              ),
+            ),
           );
 
           final dateButton = OutlinedButton.icon(
@@ -962,15 +863,17 @@ class _LoginGatePageState extends State<LoginGatePage> {
           final enterButton = FilledButton.icon(
             onPressed: _enterBoard,
             icon: const Icon(Icons.login, size: 18),
-            label: const Text('進入排班白板'),
+            label: const Text('開始排班'),
           );
 
           return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(12, 12, 12, 16 + bottomInset),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight:
-                    (constraints.maxHeight - 28).clamp(0, double.infinity),
+                minHeight: (constraints.maxHeight - 28).clamp(
+                  0,
+                  double.infinity,
+                ),
               ),
               child: Center(
                 child: ConstrainedBox(
@@ -1015,33 +918,33 @@ class _LoginGatePageState extends State<LoginGatePage> {
                           spacing: 8,
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            const Text(
-                              '場區快選：',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.black54,
-                              ),
-                            ),
-                            ...SavedBranchSession.departments.map((dept) {
-                              final selected = _selectedDepartment == dept;
-                              return ChoiceChip(
-                                label: Text(dept),
-                                selected: selected,
-                                visualDensity: VisualDensity.compact,
-                                onSelected: (_) {
-                                  setState(() => _selectedDepartment = dept);
-                                },
-                              );
-                            }),
-                          ],
+                          children: SavedBranchSession.departments.map((dept) {
+                            final selected = _selectedDepartment == dept;
+                            return ChoiceChip(
+                              label: Text(dept),
+                              selected: selected,
+                              visualDensity: VisualDensity.compact,
+                              onSelected: (_) {
+                                setState(() => _selectedDepartment = dept);
+                              },
+                            );
+                          }).toList(),
                         ),
                         const SizedBox(height: 10),
                         if (isCompact) ...[
                           branchField,
                           const SizedBox(height: 10),
                           operatorField,
-                        ] else
+                          const SizedBox(height: 10),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(child: pinField),
+                              const SizedBox(width: 8),
+                              Expanded(child: rememberCheckbox),
+                            ],
+                          ),
+                        ] else ...[
                           Row(
                             children: [
                               Expanded(child: branchField),
@@ -1049,22 +952,16 @@ class _LoginGatePageState extends State<LoginGatePage> {
                               Expanded(child: operatorField),
                             ],
                           ),
-                        const SizedBox(height: 10),
-                        if (isCompact) ...[
-                          pinField,
-                          const SizedBox(height: 8),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: changePinButton,
-                          ),
-                        ] else
+                          const SizedBox(height: 10),
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Expanded(child: pinField),
-                              const SizedBox(width: 8),
-                              changePinButton,
+                              const SizedBox(width: 12),
+                              Expanded(child: rememberCheckbox),
                             ],
                           ),
+                        ],
                         SizedBox(
                           height: 22,
                           child: Align(
@@ -1081,26 +978,7 @@ class _LoginGatePageState extends State<LoginGatePage> {
                                   ),
                           ),
                         ),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          dense: true,
-                          visualDensity: VisualDensity.compact,
-                          title: const Text(
-                            '記住分店設定（分店名稱、主管名稱、班別模式與日期）',
-                            style: TextStyle(fontSize: 12.5),
-                          ),
-                          value: _rememberBranch,
-                          onChanged: (v) {
-                            final enabled = v ?? true;
-                            setState(() {
-                              _rememberBranch = enabled;
-                              SavedBranchSession.rememberBranch = enabled;
-                            });
-                            _syncPinForCurrentBranch();
-                          },
-                        ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 4),
                         if (isCompact) ...[
                           SizedBox(width: double.infinity, child: dateButton),
                           const SizedBox(height: 8),
@@ -1157,8 +1035,8 @@ class ShiftBoardPage extends StatefulWidget {
 
   const ShiftBoardPage({
     super.key,
-    this.branchName = '探吉-北大',
-    this.department = '內場',
+    this.branchName = '菜園旗艦店',
+    this.department = '外場',
     this.operatorName = '值班主管',
     required this.initialDate,
     this.initialDateLabel = '12/19 (六)',
@@ -1181,16 +1059,36 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     '外帶',
   };
 
+  static const List<String> commonTimePresets = [
+    '06:30',
+    '07:30',
+    '09:30',
+    '10:00',
+    '10:30',
+    '11:00',
+    '11:30',
+    '12:00',
+    '12:30',
+    '13:00',
+    '13:30',
+    '17:00',
+    '17:30',
+    '18:00',
+  ];
+
   static const List<double> _baseColumnWeights = [
     1.0, // 時間
     4.5, // 一樓
     2.1, // 二樓
     2.0, // 三樓
     1.25, // 後勤
-    1.55, // 休假（基準）
+    1.95, // 休假（基準）
   ];
 
   static const double _logicalBoardWidth = 760.0;
+  static const double _headerSlotTimeFontSize = 10.5;
+  static const double _defaultNameFontSize = 16.0;
+  static const double _timeMagnetFontSize = 12.0;
 
   final List<String> timeSlots = ['09:30'];
   List<String> preferredLeaveOrder = const [];
@@ -1214,6 +1112,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   final ScrollController _verticalScrollController = ScrollController();
 
   bool _isScheduled = false;
+  bool _leaveExpanded = false;
 
   Timer? _autoScrollTimer;
   double _autoScrollVelocity = 0;
@@ -1237,8 +1136,9 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   }
 
   bool _shouldKeepFullTemplate() {
-    final normalizedBranch =
-        SavedBranchSession.normalizeBranch(widget.branchName);
+    final normalizedBranch = SavedBranchSession.normalizeBranch(
+      widget.branchName,
+    );
     final isFront = widget.department == '外場' ||
         (widget.department.isEmpty && widget.operatorName.contains('外場'));
     return normalizedBranch == '菜園旗艦店' && isFront;
@@ -1251,24 +1151,184 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     super.dispose();
   }
 
-  int _computeLeaveColumns(int leaveCount) {
-    if (leaveCount <= 3) return 1;
-    if (leaveCount <= 8) return 2;
-    if (leaveCount <= 16) return 3;
-    return 4;
+  TimeOfDay? _parseTimeOfDay(String raw) {
+    final trimmed = raw.trim();
+    final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(trimmed);
+    if (match == null) return null;
+    final hour = int.tryParse(match.group(1)!);
+    final minute = int.tryParse(match.group(2)!);
+    if (hour == null || minute == null) return null;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  String _formatTimeOfDay(TimeOfDay time) {
+    final h = time.hour.toString().padLeft(2, '0');
+    final m = time.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  String? _normalizeTimeInput(String raw) {
+    final parsed = _parseTimeOfDay(raw);
+    if (parsed == null) return null;
+    return _formatTimeOfDay(parsed);
+  }
+
+  String? _validateSlotTime(
+    String raw, {
+    Set<String> existingSlots = const {},
+    String? ignoreSlot,
+  }) {
+    final normalized = _normalizeTimeInput(raw);
+    if (normalized == null) {
+      return '格式錯誤，請使用 HH:mm（例如 09:30）';
+    }
+    final normalizedIgnore =
+        ignoreSlot == null ? null : _normalizeTimeInput(ignoreSlot);
+    final existingNormalized =
+        existingSlots.map((e) => _normalizeTimeInput(e) ?? e.trim()).toSet();
+    if (normalized != normalizedIgnore &&
+        existingNormalized.contains(normalized)) {
+      return '時段 $normalized 已存在，請勿重複';
+    }
+    return null;
+  }
+
+  Widget _buildTimePickerControls({
+    required BuildContext dialogContext,
+    required String currentValue,
+    required ValueChanged<String> onChanged,
+    String? errorText,
+    List<String> extraPresets = const [],
+  }) {
+    final normalizedCurrent = _normalizeTimeInput(currentValue);
+    final dropdownOptions = <String>{
+      ...commonTimePresets,
+      ...extraPresets,
+      if (normalizedCurrent != null) normalizedCurrent,
+    }.toList()
+      ..sort();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final initial = _parseTimeOfDay(currentValue) ??
+                      const TimeOfDay(hour: 9, minute: 30);
+                  final picked = await showTimePicker(
+                    context: dialogContext,
+                    initialTime: initial,
+                    helpText: '選擇時間',
+                    cancelText: '取消',
+                    confirmText: '確定',
+                  );
+                  if (picked != null) {
+                    onChanged(_formatTimeOfDay(picked));
+                  }
+                },
+                icon: const Icon(Icons.schedule, size: 18),
+                label: Text(
+                  normalizedCurrent == null
+                      ? 'TimePicker 選時間'
+                      : 'TimePicker：$normalizedCurrent',
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                key: ValueKey('preset-${normalizedCurrent ?? 'none'}'),
+                initialValue: normalizedCurrent,
+                isExpanded: true,
+                menuMaxHeight: 240,
+                decoration: const InputDecoration(
+                  labelText: '常用時段',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                ),
+                items: dropdownOptions
+                    .map(
+                      (t) => DropdownMenuItem<String>(
+                        value: t,
+                        child: Text(t, style: const TextStyle(fontSize: 13)),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) onChanged(v);
+                },
+              ),
+            ),
+          ],
+        ),
+        if (errorText != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            errorText,
+            style: const TextStyle(
+              color: Color(0xFFDC2626),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  int _computeLeaveColumns(
+    int leaveCount, {
+    required bool isLandscape,
+    double availWidth = double.infinity,
+  }) {
+    if (!isLandscape) {
+      return leaveCount <= 3 ? 1 : 2;
+    }
+
+    int desiredCols;
+    if (leaveCount <= 3) {
+      desiredCols = 1;
+    } else if (leaveCount <= 7) {
+      desiredCols = 2;
+    } else if (leaveCount <= 12) {
+      desiredCols = 3;
+    } else if (leaveCount <= 18) {
+      desiredCols = 4;
+    } else {
+      desiredCols = 5;
+    }
+
+    int maxColsForLandscape = 5;
+    if (availWidth < 720) {
+      maxColsForLandscape = 3;
+    } else if (availWidth < 920) {
+      maxColsForLandscape = 4;
+    }
+
+    return math.min(desiredCols, maxColsForLandscape);
   }
 
   double _computeLeaveWeight(int leaveColumns) {
     switch (leaveColumns) {
       case 1:
-        return 1.55;
+        return 1.95;
       case 2:
-        return 2.45;
+        return 3.05;
       case 3:
-        return 3.35;
+        return 4.15;
       case 4:
+        return 5.25;
       default:
-        return 4.25;
+        return 6.35;
     }
   }
 
@@ -1323,6 +1383,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     currentDate = ShiftBoardStorage.dateOnly(nextDate);
     dateLabel = formatDateWithWeekday(currentDate);
     SavedBranchSession.selectedDate = currentDate;
+    _leaveExpanded = false;
 
     final snapshot = ShiftBoardStorage.load(
       widget.branchName,
@@ -1343,8 +1404,9 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
             roles: List<String>.from(snap.roles),
             color: Color(snap.colorValue),
           );
-          if (snap.coverName != null && snap.coverName!.isNotEmpty) {
-            leaveCoverNames[tag] = snap.coverName!;
+          final cover = snap.coverName;
+          if (cover != null && cover.isNotEmpty) {
+            leaveCoverNames[tag] = cover;
           }
           return tag;
         }).toList();
@@ -1376,6 +1438,8 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
 
   bool _isHostRole(String role) => role.trim() == '樓主';
 
+  bool _isLeadRole(String role) => role.trim() == '領檯';
+
   bool _isFirstFloorOnlyRole(String role) =>
       firstFloorOnlyRoles.contains(role.trim());
 
@@ -1392,14 +1456,22 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   List<String> _restrictedRolesIn(Iterable<String> roles) =>
       roles.where(_isFirstFloorOnlyRole).toList();
 
-  Color _roleBgColor(String role) =>
-      _isHostRole(role) ? const Color(0xFFDC2626) : const Color(0xFFFEF9C3);
+  Color _roleBgColor(String role) {
+    if (_isHostRole(role)) return const Color(0xFFDC2626);
+    if (_isLeadRole(role)) return const Color(0xFF2563EB);
+    return const Color(0xFFFEF9C3);
+  }
 
-  Color _roleBorderColor(String role) =>
-      _isHostRole(role) ? const Color(0xFF991B1B) : const Color(0xFFCA8A04);
+  Color _roleBorderColor(String role) {
+    if (_isHostRole(role)) return const Color(0xFF991B1B);
+    if (_isLeadRole(role)) return const Color(0xFF1D4ED8);
+    return const Color(0xFFCA8A04);
+  }
 
-  Color _roleTextColor(String role) =>
-      _isHostRole(role) ? Colors.white : Colors.black87;
+  Color _roleTextColor(String role) {
+    if (_isHostRole(role) || _isLeadRole(role)) return Colors.white;
+    return Colors.black87;
+  }
 
   List<StaffTag> _existingHostsInCell(String cellKey, {StaffTag? exclude}) {
     final list = board[cellKey] ?? const <StaffTag>[];
@@ -1466,12 +1538,16 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
 
     double nextVelocity = 0;
     if (globalPosition.dy < topThreshold) {
-      final ratio =
-          ((topThreshold - globalPosition.dy) / edgeZone).clamp(0.15, 1.0);
+      final ratio = ((topThreshold - globalPosition.dy) / edgeZone).clamp(
+        0.15,
+        1.0,
+      );
       nextVelocity = -14 * ratio;
     } else if (globalPosition.dy > bottomThreshold) {
-      final ratio =
-          ((globalPosition.dy - bottomThreshold) / edgeZone).clamp(0.15, 1.0);
+      final ratio = ((globalPosition.dy - bottomThreshold) / edgeZone).clamp(
+        0.15,
+        1.0,
+      );
       nextVelocity = 14 * ratio;
     }
 
@@ -1487,8 +1563,10 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       }
       final pos = _verticalScrollController.position;
       final target =
-          (_verticalScrollController.offset + _autoScrollVelocity * 0.6)
-              .clamp(pos.minScrollExtent, pos.maxScrollExtent);
+          (_verticalScrollController.offset + _autoScrollVelocity * 0.6).clamp(
+        pos.minScrollExtent,
+        pos.maxScrollExtent,
+      );
       if ((target - _verticalScrollController.offset).abs() >= 1.5) {
         _verticalScrollController.jumpTo(target);
       }
@@ -1505,12 +1583,74 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     _loadOrInitForDate(widget.initialDate, isInitialLoad: true);
   }
 
+  ({
+    String headerTime,
+    String? headerStaffName,
+    List<String> slots,
+    Set<String> excludedNames,
+  }) _resetRuleForWeekday(int weekday) {
+    switch (weekday) {
+      case DateTime.tuesday:
+        return (
+          headerTime: '07:30',
+          headerStaffName: '勝宇',
+          slots: const ['09:30', '10:00', '11:00'],
+          excludedNames: {'吳佳璇', '孫千雯', '陳宇湞'},
+        );
+      case DateTime.saturday:
+      case DateTime.sunday:
+        return (
+          headerTime: '06:30',
+          headerStaffName: null,
+          slots: const ['09:30', '10:30', '11:00'],
+          excludedNames: {'李子瑄'},
+        );
+      case DateTime.monday:
+      case DateTime.wednesday:
+      case DateTime.thursday:
+      case DateTime.friday:
+      default:
+        return (
+          headerTime: '06:30',
+          headerStaffName: null,
+          slots: const ['10:00', '11:00'],
+          excludedNames: {'李子瑄', '吳佳璇', '孫千雯', '陳宇湞'},
+        );
+    }
+  }
+
   void _resetAllToLeave() {
+    final rule = _resetRuleForWeekday(currentDate.weekday);
+    final excludedNormalized = rule.excludedNames.map(_normalizeName).toSet();
+
     final collected = <StaffTag>[];
-    for (final list in board.values) {
-      for (final staff in list) {
-        if (!collected.any((existing) => identical(existing, staff))) {
+    final keptEntries = <({String key, StaffTag staff})>[];
+    StaffTag? matchedHeaderStaff;
+
+    for (final entry in board.entries) {
+      final key = entry.key;
+      for (final staff in entry.value) {
+        final isDuplicate =
+            collected.any((existing) => identical(existing, staff)) ||
+                keptEntries.any((existing) => identical(existing.staff, staff));
+        if (isDuplicate) continue;
+
+        final normName = _normalizeName(staff.name);
+        final headerName = rule.headerStaffName;
+        if (headerName != null &&
+            matchedHeaderStaff == null &&
+            normName == _normalizeName(headerName)) {
           staff.roles.clear();
+          leaveCoverNames.remove(staff);
+          matchedHeaderStaff = staff;
+          continue;
+        }
+
+        if (excludedNormalized.contains(normName)) {
+          keptEntries.add((key: key, staff: staff));
+        } else {
+          staff.roles.clear();
+          leaveCoverNames.remove(staff);
           collected.add(staff);
         }
       }
@@ -1533,27 +1673,63 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       return originalIndex[a]!.compareTo(originalIndex[b]!);
     });
 
-    leaveCoverNames.clear();
-    board.clear();
+    headerSlotTime = rule.headerTime;
     timeSlots
       ..clear()
-      ..add('09:30');
+      ..addAll(rule.slots);
 
-    board['HEADER|一樓'] = [];
-    board['09:30|一樓'] = [];
-    board['09:30|二樓'] = [];
-    board['09:30|三樓'] = [];
-    board['LOGISTICS'] = [];
+    final validSlotKeys = <String>{
+      'HEADER|一樓',
+      'LOGISTICS',
+      'LEAVE',
+      for (final t in timeSlots)
+        for (final z in zones) '$t|$z',
+    };
+
+    board.clear();
+    for (final key in validSlotKeys) {
+      board[key] = <StaffTag>[];
+    }
+
+    final headerStaffName = rule.headerStaffName;
+    if (headerStaffName != null && headerStaffName.isNotEmpty) {
+      board['HEADER|一樓'] = [
+        matchedHeaderStaff ?? StaffTag(name: headerStaffName),
+      ];
+    }
+
+    final fallbackSlotKey = '${timeSlots.first}|一樓';
+    for (final kept in keptEntries) {
+      final targetKey =
+          validSlotKeys.contains(kept.key) ? kept.key : fallbackSlotKey;
+      if (targetKey == 'HEADER|一樓') {
+        board['HEADER|一樓'] = [kept.staff];
+      } else {
+        board[targetKey]!.add(kept.staff);
+      }
+    }
+
     board['LEAVE'] = collected;
   }
 
   Future<void> _confirmResetToLeave() async {
+    final rule = _resetRuleForWeekday(currentDate.weekday);
+    final headerStaffText = rule.headerStaffName ?? '依保留人員原位';
+    final excludedText = rule.excludedNames.isEmpty
+        ? '無（全部移至休假區）'
+        : '保留 ${rule.excludedNames.join('、')}';
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('確認重設班表？'),
-        content: const Text(
-          '這會將全部人員依指定順序移至休假區、清除所有崗位與代班名稱，且時間只保留 09:30。',
+        content: Text(
+          '日期：$dateLabel\n'
+          '• 表頭時間：${rule.headerTime}\n'
+          '• 表頭人員：$headerStaffText\n'
+          '• 休假區：$excludedText\n'
+          '• 其餘人員清除崗位與代班名稱\n'
+          '• 左側時間改為：${rule.slots.join('、')}',
         ),
         actions: [
           TextButton(
@@ -1573,7 +1749,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       setState(() {
         lunchCount = 0;
         nightCount = 0;
-        headerSlotTime = '';
+        _leaveExpanded = false;
         _resetAllToLeave();
         _saveCurrentDay();
       });
@@ -1715,8 +1891,9 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   }
 
   Future<void> _editLeaveCoverName(StaffTag staff) async {
-    final controller =
-        TextEditingController(text: leaveCoverNames[staff] ?? '');
+    final controller = TextEditingController(
+      text: leaveCoverNames[staff] ?? '',
+    );
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1774,45 +1951,62 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   }
 
   Future<void> _editHeaderSlotTimeDialog() async {
-    final controller = TextEditingController(text: headerSlotTime);
+    String selectedTime = _normalizeTimeInput(headerSlotTime) ?? '06:30';
+    String? errorText;
+
     final result = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('編輯一樓表頭時間標籤'),
-        content: SingleChildScrollView(
-          child: SizedBox(
-            width: 240,
-            child: TextField(
-              controller: controller,
-              autofocus: true,
-              decoration: const InputDecoration(
-                labelText: '時間標籤',
-                hintText: '例如：06:30（留空可隱藏）',
-                border: OutlineInputBorder(),
-                isDense: true,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            title: const Text('編輯一樓表頭時間標籤'),
+            content: SingleChildScrollView(
+              child: SizedBox(
+                width: 320,
+                child: _buildTimePickerControls(
+                  dialogContext: dialogContext,
+                  currentValue: selectedTime,
+                  errorText: errorText,
+                  onChanged: (next) {
+                    setDialogState(() {
+                      selectedTime = next;
+                      errorText = _validateSlotTime(
+                        next,
+                        existingSlots: timeSlots.toSet(),
+                      );
+                    });
+                  },
+                ),
               ),
             ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, '__CLEAR__'),
-            child: const Text('清空'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, '__SAVE__'),
-            child: const Text('儲存'),
-          ),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, '__CLEAR__'),
+                child: const Text('清空'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('取消'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  final err = _validateSlotTime(
+                    selectedTime,
+                    existingSlots: timeSlots.toSet(),
+                  );
+                  if (err != null) {
+                    setDialogState(() => errorText = err);
+                    return;
+                  }
+                  Navigator.pop(context, '__SAVE__');
+                },
+                child: const Text('儲存'),
+              ),
+            ],
+          );
+        },
       ),
     );
-
-    final value = controller.text.trim();
-    controller.dispose();
 
     if (result == '__CLEAR__') {
       setState(() {
@@ -1820,8 +2014,10 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         _saveCurrentDay();
       });
     } else if (result == '__SAVE__') {
+      final normalized = _normalizeTimeInput(selectedTime);
+      if (normalized == null) return;
       setState(() {
-        headerSlotTime = value;
+        headerSlotTime = normalized;
         _saveCurrentDay();
       });
     }
@@ -1927,105 +2123,111 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
 
   Future<void> _editOrAddTimeSlot(int index) async {
     final currentTime = timeSlots[index];
-    final editController = TextEditingController(text: currentTime);
-    final newSlotController = TextEditingController();
+    String selectedTime = _normalizeTimeInput(currentTime) ?? currentTime;
+    String? errorText;
 
     final action = await showDialog<({String type, String value})>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('管理時段（$currentTime）'),
-        content: SingleChildScrollView(
-          child: SizedBox(
-            width: 320,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '修改目前時段：',
-                  style: TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-                const SizedBox(height: 6),
-                Row(
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            title: Text('管理時間段（$currentTime）'),
+            content: SingleChildScrollView(
+              child: SizedBox(
+                width: 340,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: editController,
-                        decoration: const InputDecoration(
-                          hintText: '例如：09:45',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () {
-                        final v = editController.text.trim();
-                        if (v.isEmpty) return;
-                        Navigator.pop(context, (type: 'RENAME', value: v));
+                    _buildTimePickerControls(
+                      dialogContext: dialogContext,
+                      currentValue: selectedTime,
+                      errorText: errorText,
+                      onChanged: (next) {
+                        setDialogState(() {
+                          selectedTime = next;
+                          errorText = _validateSlotTime(
+                            next,
+                            existingSlots: timeSlots.toSet(),
+                            ignoreSlot: currentTime,
+                          );
+                        });
                       },
-                      child: const Text('更新'),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        FilledButton(
+                          onPressed: () {
+                            final err = _validateSlotTime(
+                              selectedTime,
+                              existingSlots: timeSlots.toSet(),
+                              ignoreSlot: currentTime,
+                            );
+                            if (err != null) {
+                              setDialogState(() => errorText = err);
+                              return;
+                            }
+                            Navigator.pop(
+                              context,
+                              (
+                                type: 'RENAME',
+                                value: selectedTime,
+                              ),
+                            );
+                          },
+                          child: const Text('更新時間'),
+                        ),
+                        FilledButton.tonal(
+                          onPressed: () {
+                            final err = _validateSlotTime(
+                              selectedTime,
+                              existingSlots: timeSlots.toSet(),
+                            );
+                            if (err != null) {
+                              setDialogState(() => errorText = err);
+                              return;
+                            }
+                            Navigator.pop(
+                              context,
+                              (
+                                type: 'INSERT',
+                                value: selectedTime,
+                              ),
+                            );
+                          },
+                          child: const Text('新增時間'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                const Divider(height: 24),
-                const Text(
-                  '在下方新增時段：',
-                  style: TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: newSlotController,
-                        decoration: const InputDecoration(
-                          hintText: '例如：13:30',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton.tonal(
-                      onPressed: () {
-                        final v = newSlotController.text.trim();
-                        if (v.isEmpty) return;
-                        Navigator.pop(context, (type: 'INSERT', value: v));
-                      },
-                      child: const Text('新增'),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-        actions: [
-          if (timeSlots.length > 1)
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
-              onPressed: () =>
-                  Navigator.pop(context, (type: 'DELETE', value: '')),
-              child: const Text('移除此列'),
-            ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
-          ),
-        ],
+            actions: [
+              if (timeSlots.length > 1)
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: Colors.red),
+                  onPressed: () =>
+                      Navigator.pop(context, (type: 'DELETE', value: '')),
+                  child: const Text('移除此列'),
+                ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('取消'),
+              ),
+            ],
+          );
+        },
       ),
     );
-
-    editController.dispose();
-    newSlotController.dispose();
 
     if (action == null) return;
 
     setState(() {
       if (action.type == 'RENAME') {
-        final nextTime = action.value;
+        final nextTime = _normalizeTimeInput(action.value) ?? action.value;
         if (nextTime == currentTime) return;
         for (final z in zones) {
           final oldKey = '$currentTime|$z';
@@ -2037,7 +2239,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         }
         timeSlots[index] = nextTime;
       } else if (action.type == 'INSERT') {
-        final nextTime = action.value;
+        final nextTime = _normalizeTimeInput(action.value) ?? action.value;
         if (!timeSlots.contains(nextTime)) {
           timeSlots.insert(index + 1, nextTime);
         }
@@ -2217,11 +2419,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         }
         board.putIfAbsent(selectedTarget, () => <StaffTag>[]);
         board[selectedTarget]!.add(
-          StaffTag(
-            name: name,
-            roles: parsedRoles,
-            color: selectedColor,
-          ),
+          StaffTag(name: name, roles: parsedRoles, color: selectedColor),
         );
         _saveCurrentDay();
       });
@@ -2258,9 +2456,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
           }
 
           return AlertDialog(
-            title: Text(
-              '設定「${staff.name}」的崗位（${tempRoles.length}/$maxRoles）',
-            ),
+            title: Text('設定「${staff.name}」的崗位（${tempRoles.length}/$maxRoles）'),
             content: SingleChildScrollView(
               child: SizedBox(
                 width: 320,
@@ -2400,23 +2596,29 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                         final disabled =
                             !selected && tempRoles.length >= maxRoles;
                         final isHost = _isHostRole(r);
+                        final isLead = _isLeadRole(r);
+                        final isAccent = isHost || isLead;
                         return FilterChip(
                           label: Text(
                             r,
                             style: TextStyle(
                               fontSize: 12,
-                              color: selected && isHost
+                              color: selected && isAccent
                                   ? Colors.white
                                   : Colors.black87,
-                              fontWeight:
-                                  isHost ? FontWeight.bold : FontWeight.normal,
+                              fontWeight: isAccent
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
                             ),
                           ),
                           selected: selected,
-                          selectedColor:
-                              isHost ? const Color(0xFFDC2626) : null,
+                          selectedColor: isHost
+                              ? const Color(0xFFDC2626)
+                              : isLead
+                                  ? const Color(0xFF2563EB)
+                                  : null,
                           checkmarkColor:
-                              selected && isHost ? Colors.white : null,
+                              selected && isAccent ? Colors.white : null,
                           visualDensity: VisualDensity.compact,
                           onSelected: disabled
                               ? null
@@ -2497,6 +2699,9 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   @override
   Widget build(BuildContext context) {
     final isNarrowAppBar = MediaQuery.of(context).size.width < 640;
+    final orientation = MediaQuery.orientationOf(context);
+    final isLandscape = orientation == Orientation.landscape;
+    final nameScale = isLandscape ? 1.2 : 1.0;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -2517,8 +2722,10 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                 borderRadius: BorderRadius.circular(4),
                 onTap: _editDateDialog,
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 4,
+                  ),
                   child: Text(
                     dateLabel,
                     style: TextStyle(
@@ -2621,18 +2828,21 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
           builder: (context, constraints) {
             final availW = math.max(120.0, constraints.maxWidth);
             final availH = math.max(120.0, constraints.maxHeight);
-            final isLandscape = availW > availH;
 
             final leaveList = board['LEAVE'] ?? const <StaffTag>[];
             final leaveCount = leaveList.length;
-            final leaveColumns = _computeLeaveColumns(leaveCount);
+            final leaveColumns = _computeLeaveColumns(
+              leaveCount,
+              isLandscape: isLandscape,
+              availWidth: availW,
+            );
             final leaveWeight = _computeLeaveWeight(leaveColumns);
             final leaveRows =
                 leaveCount == 0 ? 1 : (leaveCount / leaveColumns).ceil();
 
             final effectiveLogicalWidth = math.max(
               _logicalBoardWidth,
-              _logicalBoardWidth + (leaveWeight - 1.55) * 62,
+              _logicalBoardWidth + (leaveWeight - 1.95) * 74,
             );
             final innerLogicalWidth = effectiveLogicalWidth - _thickLine * 2;
             final colWidths = _computeColumnWidths(
@@ -2644,7 +2854,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
 
             final logisticsCount = board['LOGISTICS']?.length ?? 0;
             final contentBodyHeight = math.max(
-              math.max(leaveRows * 46.0, logisticsCount * 60.0) + 28,
+              math.max(leaveRows * 50.0, logisticsCount * 60.0) + 28,
               timeSlots.length * _rowMinHeight,
             );
             final baseLogicalHeight =
@@ -2714,7 +2924,10 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       _headerCell('時間', width: colWidths[0]),
-                                      _floorHeaderWithSlot(width: colWidths[1]),
+                                      _floorHeaderWithSlot(
+                                        width: colWidths[1],
+                                        nameScale: nameScale,
+                                      ),
                                       _headerCell('二樓', width: colWidths[2]),
                                       _headerCell('三樓', width: colWidths[3]),
                                       _headerCell('後勤', width: colWidths[4]),
@@ -2770,8 +2983,8 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                                                     color: const Color(
                                                       0xFFF8FAFC,
                                                     ),
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
                                                       vertical: 6,
                                                       horizontal: 3,
                                                     ),
@@ -2783,7 +2996,12 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                                                     ),
                                                   ),
                                                   ...zones.map(
-                                                    (z) => _tableCell('$t|$z'),
+                                                    (z) => _tableCell(
+                                                      '$t|$z',
+                                                      nameScale: nameScale,
+                                                      leaveColumns:
+                                                          leaveColumns,
+                                                    ),
                                                   ),
                                                 ],
                                               );
@@ -2809,6 +3027,8 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                                           'LOGISTICS',
                                           rowSpanHeight: bodyHeight,
                                           columnWidth: colWidths[4],
+                                          nameScale: nameScale,
+                                          leaveColumns: leaveColumns,
                                         ),
                                       ),
                                       SizedBox(
@@ -2817,6 +3037,8 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                                           'LEAVE',
                                           rowSpanHeight: bodyHeight,
                                           columnWidth: colWidths[5],
+                                          nameScale: nameScale,
+                                          leaveColumns: leaveColumns,
                                         ),
                                       ),
                                     ],
@@ -2838,11 +3060,14 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     );
   }
 
-  Widget _floorHeaderWithSlot({required double width}) {
+  Widget _floorHeaderWithSlot({
+    required double width,
+    required double nameScale,
+  }) {
     final headerStaff = board['HEADER|一樓'] ?? const <StaffTag>[];
-    final labelText = headerStaff.isEmpty
-        ? '人員'
-        : headerStaff.map((s) => s.name).join('、');
+    final labelText =
+        headerStaff.isEmpty ? '人員' : headerStaff.map((s) => s.name).join('、');
+    final isLeeHeader = headerStaff.any((s) => s.name.trim() == '李子瑄');
 
     return SizedBox(
       width: width,
@@ -2879,7 +3104,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                       child: Text(
                         headerSlotTime.isEmpty ? '時間' : headerSlotTime,
                         style: const TextStyle(
-                          fontSize: 10.5,
+                          fontSize: _headerSlotTimeFontSize,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -2929,7 +3154,9 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                             overflow: TextOverflow.fade,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: isLeeHeader
+                                  ? _headerSlotTimeFontSize
+                                  : _defaultNameFontSize,
                               fontWeight: FontWeight.bold,
                               color: headerStaff.isEmpty
                                   ? Colors.black45
@@ -2982,7 +3209,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
               softWrap: false,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: _timeMagnetFontSize,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
@@ -3022,6 +3249,8 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     String cellKey, {
     double? rowSpanHeight,
     double? columnWidth,
+    required double nameScale,
+    required int leaveColumns,
   }) {
     final list = board[cellKey] ?? const <StaffTag>[];
     final isLeave = cellKey == 'LEAVE';
@@ -3029,13 +3258,13 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     final isCentered =
         isNarrowSide || cellKey.endsWith('|二樓') || cellKey.endsWith('|三樓');
 
-    final leaveCols = isLeave ? _computeLeaveColumns(list.length) : 1;
+    final leaveCols = isLeave ? leaveColumns : 1;
     final horizontalPad = isLeave ? 4.0 : (isNarrowSide ? 4.0 : 6.0);
     final gap = isLeave ? 4.0 : (isNarrowSide ? 4.0 : 6.0);
     final leaveSlotWidth = (isLeave && columnWidth != null)
         ? ((columnWidth - horizontalPad * 2 - gap * (leaveCols - 1)) /
                 leaveCols)
-            .clamp(44.0, 120.0)
+            .clamp(58.0, 148.0)
         : null;
 
     return DragTarget<DragPayload>(
@@ -3047,52 +3276,103 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       },
       builder: (context, candidate, _) {
         final active = candidate.isNotEmpty;
+        Widget content;
+        if (isLeave) {
+          const double estimatedRowHeight = 48.0;
+          final double usableHeight = (rowSpanHeight ?? _rowMinHeight) - 12.0;
+          final int maxRows = (usableHeight / estimatedRowHeight).floor().clamp(
+                2,
+                20,
+              );
+          final int capacity = leaveCols * maxRows;
+          final bool hasOverflow = !_leaveExpanded && list.length > capacity;
+          final int visibleCount =
+              hasOverflow ? math.max(1, capacity - 1) : list.length;
+          final int hiddenCount = math.max(0, list.length - visibleCount);
+
+          content = Wrap(
+            alignment: WrapAlignment.center,
+            runAlignment: WrapAlignment.start,
+            spacing: gap,
+            runSpacing: 6,
+            children: [
+              ...list.take(visibleCount).map(
+                    (s) => SizedBox(
+                      width: leaveSlotWidth,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _draggableChip(s, cellKey, nameScale: nameScale),
+                      ),
+                    ),
+                  ),
+              if (hasOverflow && hiddenCount > 0)
+                SizedBox(
+                  width: leaveSlotWidth,
+                  child: ActionChip(
+                    label: Text(
+                      '+$hiddenCount',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                        color: Color(0xFF0369A1),
+                      ),
+                    ),
+                    backgroundColor: const Color(0xFFE0F2FE),
+                    side: const BorderSide(color: Color(0xFF0284C7)),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => setState(() => _leaveExpanded = true),
+                  ),
+                ),
+              if (_leaveExpanded && list.length > capacity)
+                SizedBox(
+                  width: leaveSlotWidth,
+                  child: ActionChip(
+                    label: const Text(
+                      '收合',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => setState(() => _leaveExpanded = false),
+                  ),
+                ),
+            ],
+          );
+        } else {
+          content = Wrap(
+            alignment: isCentered ? WrapAlignment.center : WrapAlignment.start,
+            runAlignment: WrapAlignment.start,
+            spacing: gap,
+            runSpacing: 6,
+            children: list
+                .map((s) => _draggableChip(s, cellKey, nameScale: nameScale))
+                .toList(),
+          );
+        }
+
         return AnimatedContainer(
           duration: const Duration(milliseconds: 80),
           constraints: BoxConstraints(
             minHeight: rowSpanHeight ?? _rowMinHeight,
           ),
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPad,
-            vertical: 6,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: horizontalPad, vertical: 6),
           color: active ? const Color(0xFFE0F2FE) : Colors.white,
           child: Align(
             alignment: isCentered ? Alignment.topCenter : Alignment.topLeft,
-            child: isLeave
-                ? Wrap(
-                    alignment: WrapAlignment.center,
-                    runAlignment: WrapAlignment.start,
-                    spacing: gap,
-                    runSpacing: 6,
-                    children: list
-                        .map(
-                          (s) => SizedBox(
-                            width: leaveSlotWidth,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: _draggableChip(s, cellKey),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  )
-                : Wrap(
-                    alignment:
-                        isCentered ? WrapAlignment.center : WrapAlignment.start,
-                    runAlignment: WrapAlignment.start,
-                    spacing: gap,
-                    runSpacing: 6,
-                    children:
-                        list.map((s) => _draggableChip(s, cellKey)).toList(),
-                  ),
+            child: content,
           ),
         );
       },
     );
   }
 
-  Widget _draggableChip(StaffTag s, String cellKey) {
+  Widget _draggableChip(
+    StaffTag s,
+    String cellKey, {
+    required double nameScale,
+  }) {
     return Draggable<DragPayload>(
       data: DragPayload(staff: s, fromKey: cellKey),
       onDragStarted: _stopAutoScroll,
@@ -3101,14 +3381,20 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       onDragCompleted: _stopAutoScroll,
       feedback: Material(
         color: Colors.transparent,
-        child: Opacity(opacity: 0.9, child: _chip(s, cellKey)),
+        child: Opacity(
+          opacity: 0.9,
+          child: _chip(s, cellKey, nameScale: nameScale),
+        ),
       ),
-      childWhenDragging: Opacity(opacity: 0.35, child: _chip(s, cellKey)),
-      child: _chip(s, cellKey),
+      childWhenDragging: Opacity(
+        opacity: 0.35,
+        child: _chip(s, cellKey, nameScale: nameScale),
+      ),
+      child: _chip(s, cellKey, nameScale: nameScale),
     );
   }
 
-  Widget _chip(StaffTag s, String cellKey) {
+  Widget _chip(StaffTag s, String cellKey, {required double nameScale}) {
     final isLeave = cellKey == 'LEAVE';
     final isNarrowSide = isLeave || cellKey == 'LOGISTICS';
     final hideRole = isNarrowSide;
@@ -3119,11 +3405,13 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     final hasViolation =
         !_isFirstFloorCell(cellKey) && s.roles.any(_isFirstFloorOnlyRole);
 
-    final double chipMinWidth = isNarrowSide ? 50 : 54;
+    const double chipMinWidth = 54;
     final EdgeInsets namePadding = isNarrowSide
         ? const EdgeInsets.symmetric(horizontal: 5, vertical: 3)
         : const EdgeInsets.symmetric(horizontal: 7, vertical: 3);
-    final double nameFontSize = isNarrowSide ? 11.5 : 12.5;
+    final isLee = s.name.trim() == '李子瑄';
+    final double nameFontSize =
+        isLee ? _headerSlotTimeFontSize : _defaultNameFontSize;
     final double coverFontSize = isNarrowSide ? 9.5 : 10;
 
     final chipColumn = Column(
@@ -3134,8 +3422,11 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
           final role = entry.value;
           final borderColor = _roleBorderColor(role);
           return Container(
-            constraints: BoxConstraints(minWidth: chipMinWidth),
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            constraints: const BoxConstraints(minWidth: chipMinWidth),
+            padding: EdgeInsets.symmetric(
+              horizontal: nameFontSize >= 15 ? 6 : 5,
+              vertical: nameFontSize >= 15 ? 2 : 1,
+            ),
             decoration: BoxDecoration(
               color: _roleBgColor(role),
               border: Border(
@@ -3149,9 +3440,12 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
             ),
             child: Text(
               role,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.fade,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 10,
+                fontSize: nameFontSize,
                 fontWeight: FontWeight.bold,
                 color: _roleTextColor(role),
               ),
@@ -3167,7 +3461,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
             }
           },
           child: Container(
-            constraints: BoxConstraints(minWidth: chipMinWidth),
+            constraints: const BoxConstraints(minWidth: chipMinWidth),
             padding: namePadding,
             decoration: BoxDecoration(
               color: s.color,
@@ -3193,13 +3487,14 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         ),
         if (hasCover)
           Container(
-            constraints: BoxConstraints(minWidth: chipMinWidth),
+            constraints: const BoxConstraints(minWidth: chipMinWidth),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(
               color: const Color(0xFFE0F2FE),
               border: Border.all(color: const Color(0xFF0284C7), width: 0.8),
-              borderRadius:
-                  const BorderRadius.vertical(bottom: Radius.circular(3)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(3),
+              ),
             ),
             child: Text(
               coverName,
@@ -3226,12 +3521,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(5),
           border: Border.all(color: const Color(0xFFDC2626), width: 2),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x40DC2626),
-              blurRadius: 4,
-            ),
-          ],
+          boxShadow: const [BoxShadow(color: Color(0x40DC2626), blurRadius: 4)],
         ),
         child: chipColumn,
       ),
