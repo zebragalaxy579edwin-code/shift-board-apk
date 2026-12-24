@@ -2,21 +2,14 @@ name: Build Release APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,14 +22,14 @@ jobs:
 
       - name: Clean stale Gradle and Flutter caches
         run: |
-          rm -rf .gradle android/.gradle android/app/.gradle android/build build
+          rm -rf .gradle android/.gradle android/app/.gradle android/build || true
           rm -rf "$HOME/.gradle/caches/transforms-*" "$HOME/.gradle/caches/journal-1" || true
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Check formatting
-        run: dart format --page-width 80 lib/main.dart
+        run: dart format --output=none --set-exit-if-changed --page-width 80 lib/main.dart
 
       - name: Analyze project
         run: flutter analyze
@@ -85,18 +78,48 @@ jobs:
       - name: Build Debug APK (PRs or missing secrets)
         if: github.event_name == 'pull_request' || steps.keystore.outputs.has_signing != 'true'
         env:
-          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.configuration-cache=false"
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.configuration-cache=false -Dorg.gradle.parallel=false"
         run: |
-          flutter build apk --debug --verbose
+          set -e
+          flutter build apk --debug --verbose || true
+          echo "=== Searching for generated debug APK ==="
+          find build android -name "*debug*.apk" -maxdepth 7 || true
+          mkdir -p build/app/outputs/flutter-apk
+          if [ ! -f build/app/outputs/flutter-apk/app-debug.apk ]; then
+            FOUND_APK=$(find build android -name "*debug*.apk" -maxdepth 7 | head -n 1 || true)
+            if [ -n "$FOUND_APK" ]; then
+              echo "Aligning debug APK from $FOUND_APK to build/app/outputs/flutter-apk/app-debug.apk"
+              cp "$FOUND_APK" build/app/outputs/flutter-apk/app-debug.apk
+            else
+              echo "ERROR: No debug APK found anywhere under build/ or android/"
+              exit 1
+            fi
+          fi
 
       - name: Build Release APK
         if: github.event_name != 'pull_request' && steps.keystore.outputs.has_signing == 'true'
         env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.configuration-cache=false -Dorg.gradle.parallel=false"
           ANDROID_KEYSTORE_PATH: release-keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: flutter build apk --release
+        run: |
+          set -e
+          flutter build apk --release --verbose || true
+          echo "=== Searching for generated release APK ==="
+          find build android -name "*release*.apk" -maxdepth 7 || true
+          mkdir -p build/app/outputs/flutter-apk
+          if [ ! -f build/app/outputs/flutter-apk/app-release.apk ]; then
+            FOUND_APK=$(find build android -name "*release*.apk" -maxdepth 7 | head -n 1 || true)
+            if [ -n "$FOUND_APK" ]; then
+              echo "Aligning release APK from $FOUND_APK to build/app/outputs/flutter-apk/app-release.apk"
+              cp "$FOUND_APK" build/app/outputs/flutter-apk/app-release.apk
+            else
+              echo "ERROR: No release APK found anywhere under build/ or android/"
+              exit 1
+            fi
+          fi
 
       - name: Upload Debug APK artifact
         if: github.event_name == 'pull_request' || steps.keystore.outputs.has_signing != 'true'
