@@ -83,11 +83,11 @@ jobs:
           fi
 
       - name: Build Debug APK (PRs or missing secrets)
-        if: github.event_name == 'pull_request' || steps.keystore.outputs.has_signing != 'true'
-        env:
-          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.configuration-cache=false"
-        run: |
-          flutter build apk --debug --stacktrace
+    if: github.event_name == 'pull_request' || steps.keystore.outputs.has_signing != 'true'
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.configuration-cache=false"
+    run: |
+      flutter build apk --debug --verbose
 
       - name: Build Release APK
         if: github.event_name != 'pull_request' && steps.keystore.outputs.has_signing == 'true'
