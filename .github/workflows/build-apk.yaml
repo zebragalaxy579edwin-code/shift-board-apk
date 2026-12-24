@@ -58,16 +58,29 @@ jobs:
             echo "has_signing=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Ensure Gradle wrapper is executable
+      - name: Inspect Android scaffolding and ensure Gradle wrapper
         run: |
-          ls -la android || true
-          if [ ! -f android/gradlew ]; then
+          echo "=== Inspecting android/ structure ==="
+          ls -la android android/app android/gradle/wrapper || true
+          git status --short -- android || true
+          git diff --stat -- android/build.gradle.kts android/settings.gradle.kts android/app/build.gradle.kts || true
+
+          if [ -f android/settings.gradle ] && [ -f android/settings.gradle.kts ]; then
+            echo "Warning: both settings.gradle and settings.gradle.kts exist; removing leftover settings.gradle"
+            rm -f android/settings.gradle
+          fi
+
+          if [ -f android/gradlew ]; then
+            echo "android/gradlew already exists; skipping flutter create."
+            chmod +x android/gradlew
+          else
+            echo "android/gradlew missing; scaffolding Android platform once."
             flutter create --platforms=android \
               --org com.zebragalaxy.shiftboard \
               --project-name shift_board_app \
               .
+            chmod +x android/gradlew
           fi
-          chmod +x android/gradlew
 
       - name: Build Debug APK (PRs or missing secrets)
         if: github.event_name == 'pull_request' || steps.keystore.outputs.has_signing != 'true'
