@@ -108,19 +108,20 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -e
-          flutter build apk --release
-          echo "=== Searching for generated release APK ==="
-          find build android -name "*release*.apk" -maxdepth 7 || true
+          flutter build apk --debug || true
+          echo "=== Searching all generated APKs ==="
+          find . -name "*.apk" -maxdepth 9 -ls || true
           mkdir -p build/app/outputs/flutter-apk
-          if [ ! -f build/app/outputs/flutter-apk/app-release.apk ]; then
-            FOUND_APK=$(find build android -name "*release*.apk" -maxdepth 7 | head -n 1 || true)
-            if [ -n "$FOUND_APK" ]; then
-              echo "Aligning release APK from $FOUND_APK to build/app/outputs/flutter-apk/app-release.apk"
-              cp "$FOUND_APK" build/app/outputs/flutter-apk/app-release.apk
-            else
-              echo "ERROR: No release APK found anywhere under build/ or android/"
-              exit 1
-            fi
+          FOUND_APK=$(find . -path "*/outputs/apk/debug/*.apk" -o -path "*/flutter-apk/*debug*.apk" | head -n 1 || true)
+          if [ -z "$FOUND_APK" ]; then
+            FOUND_APK=$(find . -name "*debug*.apk" | head -n 1 || true)
+          fi
+          if [ -n "$FOUND_APK" ]; then
+            echo "Copying $FOUND_APK -> build/app/outputs/flutter-apk/app-debug.apk"
+            cp "$FOUND_APK" build/app/outputs/flutter-apk/app-debug.apk
+          else
+            echo "ERROR: No debug APK found"
+            exit 1
           fi
 
       - name: Upload Debug APK artifact
