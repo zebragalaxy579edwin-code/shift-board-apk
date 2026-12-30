@@ -957,6 +957,7 @@ Future<Object?> showLandscapeStaffInputDialog({
 }) {
   return showDialog<Object>(
     context: context,
+    useSafeArea: false,
     builder: (dialogContext) => _LandscapeStaffInputDialog(
       title: title,
       fieldLabel: fieldLabel,
@@ -1028,43 +1029,42 @@ class _LandscapeStaffInputDialogState extends State<_LandscapeStaffInputDialog> 
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final bottomInset = media.viewInsets.bottom;
-    final maxDialogHeight =
-        (media.size.height - bottomInset - media.padding.vertical - 12).clamp(
-          110.0,
-          360.0,
-        );
+    final topInset = media.padding.top;
+    final availHeight = math.max(
+      96.0,
+      media.size.height - topInset - bottomInset - 12.0,
+    );
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.fromLTRB(14, 6, 14, 6 + bottomInset),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14, topInset + 6, 14, bottomInset + 6),
       child: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: 420,
-            maxHeight: maxDialogHeight,
-          ),
+          constraints: BoxConstraints(maxWidth: 440, maxHeight: availHeight),
           child: Material(
             color: Theme.of(context).colorScheme.surface,
             elevation: 6,
             borderRadius: BorderRadius.circular(16),
             clipBehavior: Clip.antiAlias,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     widget.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Flexible(
+                    fit: FlexFit.loose,
                     child: SingleChildScrollView(
+                      padding: EdgeInsets.zero,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1072,7 +1072,7 @@ class _LandscapeStaffInputDialogState extends State<_LandscapeStaffInputDialog> 
                           TextField(
                             controller: _nameController,
                             autofocus: true,
-                            style: const TextStyle(fontSize: 13.5),
+                            style: const TextStyle(fontSize: 13),
                             onSubmitted: (_) => _submitText(),
                             decoration: InputDecoration(
                               labelText: widget.fieldLabel,
@@ -1081,67 +1081,73 @@ class _LandscapeStaffInputDialogState extends State<_LandscapeStaffInputDialog> 
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 10,
-                                vertical: 8,
+                                vertical: 6,
                               ),
                             ),
                           ),
                           if (widget.palette != null) ...[
-                            const SizedBox(height: 8),
-                            const Text(
-                              '磁鐵顏色：',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: Colors.black54,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 6),
                             Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: widget.palette!.map((c) {
-                                final isSelected = c == _selectedColor;
-                                return InkWell(
-                                  onTap: () =>
-                                      setState(() => _selectedColor = c),
-                                  child: Container(
-                                    width: 24,
-                                    height: 24,
-                                    decoration: BoxDecoration(
-                                      color: c,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? Colors.black
-                                            : Colors.black26,
-                                        width: isSelected ? 2.5 : 1,
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const Text(
+                                  '顏色：',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                                ...widget.palette!.map((c) {
+                                  final isSelected = c == _selectedColor;
+                                  return InkWell(
+                                    onTap: () =>
+                                        setState(() => _selectedColor = c),
+                                    child: Container(
+                                      width: 22,
+                                      height: 22,
+                                      decoration: BoxDecoration(
+                                        color: c,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? Colors.black
+                                              : Colors.black26,
+                                          width: isSelected ? 2.5 : 1,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              }).toList(),
+                                  );
+                                }),
+                              ],
                             ),
                           ],
                           if (widget.existingStaff.isNotEmpty) ...[
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 6),
                             const Text(
                               '或從現有人員選擇：',
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 11,
                                 color: Colors.black54,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 3),
                             Wrap(
-                              spacing: 6,
+                              spacing: 5,
                               runSpacing: 4,
                               children: widget.existingStaff.map((s) {
                                 return ActionChip(
                                   visualDensity: VisualDensity.compact,
                                   materialTapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 0,
+                                  ),
                                   label: Text(
                                     s.name,
-                                    style: const TextStyle(fontSize: 11.5),
+                                    style: const TextStyle(fontSize: 11),
                                   ),
                                   onPressed: () => Navigator.pop(context, s),
                                 );
@@ -1152,16 +1158,17 @@ class _LandscapeStaffInputDialogState extends State<_LandscapeStaffInputDialog> 
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(
                         style: TextButton.styleFrom(
                           visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
-                            vertical: 4,
+                            vertical: 2,
                           ),
                         ),
                         onPressed: () => Navigator.pop(context),
@@ -1171,9 +1178,10 @@ class _LandscapeStaffInputDialogState extends State<_LandscapeStaffInputDialog> 
                       FilledButton(
                         style: FilledButton.styleFrom(
                           visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
-                            vertical: 4,
+                            vertical: 2,
                           ),
                         ),
                         onPressed: _submitText,
@@ -2213,21 +2221,27 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Expanded(
+                    child: Center(
+                      child: Text(
+                        '中午：$lunchCount  晚上：$nightCount',
+                        style: const TextStyle(
+                          color: Color(0xFF0284C7),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Flexible(
                     child: Text(
                       '${widget.branchName} · ${widget.operatorName}',
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '中午：$lunchCount  晚上：$nightCount',
-                    style: const TextStyle(
-                      color: Color(0xFF0284C7),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
                     ),
                   ),
                 ],
@@ -3795,7 +3809,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 6),
                 Tooltip(
                   message: _scheduleStatus == ScheduleStatus.scheduling
                       ? '點擊標記為已排班並預覽截圖'
@@ -3829,14 +3843,6 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    '${widget.branchName} · ${widget.operatorName}',
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: Colors.black54),
-                  ),
-                ),
                 if (!isNarrowAppBar)
                   Expanded(
                     child: Center(
@@ -3847,11 +3853,13 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                           onTap: _editHeadcountDialog,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
+                              horizontal: 12,
                               vertical: 4,
                             ),
                             child: Text(
                               '中午：$lunchCount  晚上：$nightCount',
+                              maxLines: 1,
+                              softWrap: false,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Color(0xFF0284C7),
@@ -3863,7 +3871,30 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                         ),
                       ),
                     ),
+                  )
+                else
+                  const Spacer(),
+                const SizedBox(width: 8),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: isNarrowAppBar ? 140 : 240,
+                    ),
+                    child: Text(
+                      '${widget.branchName} · ${widget.operatorName}',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
+                    ),
                   ),
+                ),
+                const SizedBox(width: 6),
               ],
             ),
             actions: [
