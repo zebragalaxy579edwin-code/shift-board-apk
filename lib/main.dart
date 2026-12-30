@@ -945,6 +945,252 @@ class DragPayload {
   const DragPayload({required this.staff, required this.fromKey});
 }
 
+Future<Object?> showLandscapeStaffInputDialog({
+  required BuildContext context,
+  required String title,
+  required String fieldLabel,
+  required String fieldHint,
+  required String confirmLabel,
+  List<Color>? palette,
+  Color? initialColor,
+  List<StaffTag> existingStaff = const [],
+}) {
+  return showDialog<Object>(
+    context: context,
+    builder: (dialogContext) => _LandscapeStaffInputDialog(
+      title: title,
+      fieldLabel: fieldLabel,
+      fieldHint: fieldHint,
+      confirmLabel: confirmLabel,
+      palette: palette,
+      initialColor: initialColor,
+      existingStaff: existingStaff,
+    ),
+  );
+}
+
+class _LandscapeStaffInputDialog extends StatefulWidget {
+  final String title;
+  final String fieldLabel;
+  final String fieldHint;
+  final String confirmLabel;
+  final List<Color>? palette;
+  final Color? initialColor;
+  final List<StaffTag> existingStaff;
+
+  const _LandscapeStaffInputDialog({
+    required this.title,
+    required this.fieldLabel,
+    required this.fieldHint,
+    required this.confirmLabel,
+    this.palette,
+    this.initialColor,
+    this.existingStaff = const [],
+  });
+
+  @override
+  State<_LandscapeStaffInputDialog> createState() =>
+      _LandscapeStaffInputDialogState();
+}
+
+class _LandscapeStaffInputDialogState extends State<_LandscapeStaffInputDialog> {
+  late final TextEditingController _nameController;
+  late Color _selectedColor;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController();
+    _selectedColor =
+        widget.initialColor ??
+        (widget.palette?.isNotEmpty == true
+            ? widget.palette!.first
+            : const Color(0xFFF3F4F6));
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _submitText() {
+    final text = _nameController.text.trim();
+    if (text.isEmpty) return;
+    if (widget.palette != null) {
+      Navigator.pop(context, (name: text, color: _selectedColor));
+    } else {
+      Navigator.pop(context, text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final bottomInset = media.viewInsets.bottom;
+    final maxDialogHeight =
+        (media.size.height - bottomInset - media.padding.vertical - 12).clamp(
+          110.0,
+          360.0,
+        );
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.fromLTRB(14, 6, 14, 6 + bottomInset),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 420,
+            maxHeight: maxDialogHeight,
+          ),
+          child: Material(
+            color: Theme.of(context).colorScheme.surface,
+            elevation: 6,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: _nameController,
+                            autofocus: true,
+                            style: const TextStyle(fontSize: 13.5),
+                            onSubmitted: (_) => _submitText(),
+                            decoration: InputDecoration(
+                              labelText: widget.fieldLabel,
+                              hintText: widget.fieldHint,
+                              border: const OutlineInputBorder(),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                            ),
+                          ),
+                          if (widget.palette != null) ...[
+                            const SizedBox(height: 8),
+                            const Text(
+                              '磁鐵顏色：',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.black54,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: widget.palette!.map((c) {
+                                final isSelected = c == _selectedColor;
+                                return InkWell(
+                                  onTap: () =>
+                                      setState(() => _selectedColor = c),
+                                  child: Container(
+                                    width: 24,
+                                    height: 24,
+                                    decoration: BoxDecoration(
+                                      color: c,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Colors.black
+                                            : Colors.black26,
+                                        width: isSelected ? 2.5 : 1,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                          if (widget.existingStaff.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            const Text(
+                              '或從現有人員選擇：',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.black54,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: widget.existingStaff.map((s) {
+                                return ActionChip(
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  label: Text(
+                                    s.name,
+                                    style: const TextStyle(fontSize: 11.5),
+                                  ),
+                                  onPressed: () => Navigator.pop(context, s),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('取消'),
+                      ),
+                      const SizedBox(width: 6),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                        ),
+                        onPressed: _submitText,
+                        child: Text(widget.confirmLabel),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DigitWheel extends StatelessWidget {
   final FixedExtentScrollController controller;
   final ValueChanged<int> onChanged;
@@ -1914,218 +2160,228 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     final nameScale = _lastNameScale;
     final leftTableWidth =
         colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3];
+    final boardInnerWidth = leftTableWidth + colWidths[4] + colWidths[5];
+    final exportWidth = boardInnerWidth + _thickLine * 2 + 8;
 
-    return Container(
-      width: _lastEffectiveLogicalWidth,
-      color: Colors.white,
-      padding: const EdgeInsets.all(4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(
-                bottom: BorderSide(color: _lineColor, width: _thickLine),
+    return ClipRect(
+      child: Container(
+        width: exportWidth,
+        color: Colors.white,
+        padding: const EdgeInsets.all(4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  bottom: BorderSide(color: _lineColor, width: _thickLine),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    dateLabel,
+                    style: const TextStyle(
+                      color: Color(0xFF0284C7),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDCFCE7),
+                      border: Border.all(
+                        color: const Color(0xFF16A34A),
+                        width: 0.9,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Text(
+                      '已排班',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF15803D),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${widget.branchName} · ${widget.operatorName}',
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '中午：$lunchCount  晚上：$nightCount',
+                    style: const TextStyle(
+                      color: Color(0xFF0284C7),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Row(
-              children: [
-                Text(
-                  dateLabel,
-                  style: const TextStyle(
-                    color: Color(0xFF0284C7),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 19,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
-                    border: Border.all(
-                      color: const Color(0xFF16A34A),
-                      width: 0.9,
+            Container(
+              width: boardInnerWidth + _thickLine * 2,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: _lineColor, width: _thickLine),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: boardInnerWidth,
+                    height: _headerHeight,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _headerCell('時間', width: colWidths[0]),
+                        _floorHeaderWithSlot(
+                          width: colWidths[1],
+                          nameScale: nameScale,
+                        ),
+                        _headerCell('二樓', width: colWidths[2]),
+                        _headerCell('三樓', width: colWidths[3]),
+                        _headerCell('後勤', width: colWidths[4]),
+                        _headerCell(
+                          '休假',
+                          width: colWidths[5],
+                          showRightBorder: false,
+                        ),
+                      ],
                     ),
-                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
-                    '已排班',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF15803D),
-                    ),
+                  const Divider(
+                    height: _thickLine,
+                    thickness: _thickLine,
+                    color: _lineColor,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${widget.branchName} · ${widget.operatorName}',
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-                const Spacer(),
-                Text(
-                  '中午：$lunchCount  晚上：$nightCount',
-                  style: const TextStyle(
-                    color: Color(0xFF0284C7),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: _lineColor, width: _thickLine),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: _headerHeight,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _headerCell('時間', width: colWidths[0]),
-                      _floorHeaderWithSlot(
-                        width: colWidths[1],
-                        nameScale: nameScale,
-                      ),
-                      _headerCell('二樓', width: colWidths[2]),
-                      _headerCell('三樓', width: colWidths[3]),
-                      _headerCell('後勤', width: colWidths[4]),
-                      _headerCell(
-                        '休假',
-                        width: colWidths[5],
-                        showRightBorder: false,
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(
-                  height: _thickLine,
-                  thickness: _thickLine,
-                  color: _lineColor,
-                ),
-                SizedBox(
-                  height: bodyHeight,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        width: leftTableWidth,
-                        child: Table(
-                          border: const TableBorder(
-                            verticalInside: BorderSide(
-                              color: _lineColor,
-                              width: _thickLine,
+                  SizedBox(
+                    width: boardInnerWidth,
+                    height: bodyHeight,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          width: leftTableWidth,
+                          child: Table(
+                            border: const TableBorder(
+                              verticalInside: BorderSide(
+                                color: _lineColor,
+                                width: _thickLine,
+                              ),
+                              horizontalInside: BorderSide(
+                                color: _lineColor,
+                                width: _thinLine,
+                              ),
                             ),
-                            horizontalInside: BorderSide(
-                              color: _lineColor,
-                              width: _thinLine,
-                            ),
-                          ),
-                          columnWidths: {
-                            0: FixedColumnWidth(colWidths[0]),
-                            1: FixedColumnWidth(colWidths[1]),
-                            2: FixedColumnWidth(colWidths[2]),
-                            3: FixedColumnWidth(colWidths[3]),
-                          },
-                          children: List.generate(timeSlots.length, (idx) {
-                            final t = timeSlots[idx];
-                            final rowH = idx < rowHeights.length
-                                ? rowHeights[idx]
-                                : _rowMinHeight;
-                            return TableRow(
-                              children: [
-                                Container(
-                                  constraints: BoxConstraints(minHeight: rowH),
-                                  color: const Color(0xFFF8FAFC),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 6,
-                                    horizontal: 3,
+                            columnWidths: {
+                              0: FixedColumnWidth(colWidths[0]),
+                              1: FixedColumnWidth(colWidths[1]),
+                              2: FixedColumnWidth(colWidths[2]),
+                              3: FixedColumnWidth(colWidths[3]),
+                            },
+                            children: List.generate(timeSlots.length, (idx) {
+                              final t = timeSlots[idx];
+                              final rowH = idx < rowHeights.length
+                                  ? rowHeights[idx]
+                                  : _rowMinHeight;
+                              return TableRow(
+                                children: [
+                                  Container(
+                                    constraints: BoxConstraints(minHeight: rowH),
+                                    color: const Color(0xFFF8FAFC),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 6,
+                                      horizontal: 3,
+                                    ),
+                                    child: Center(child: _timeMagnet(idx, t)),
                                   ),
-                                  child: Center(child: _timeMagnet(idx, t)),
-                                ),
-                                ...zones.asMap().entries.map(
-                                  (e) => TableCell(
-                                    verticalAlignment:
-                                        TableCellVerticalAlignment.fill,
-                                    child: _tableCell(
-                                      '$t|${e.value}',
-                                      rowSpanHeight: rowH,
-                                      columnWidth: colWidths[e.key + 1],
-                                      nameScale: nameScale,
-                                      leaveColumns: leaveColumns,
+                                  ...zones.asMap().entries.map(
+                                    (e) => TableCell(
+                                      verticalAlignment:
+                                          TableCellVerticalAlignment.fill,
+                                      child: _tableCell(
+                                        '$t|${e.value}',
+                                        rowSpanHeight: rowH,
+                                        columnWidth: colWidths[e.key + 1],
+                                        nameScale: nameScale,
+                                        leaveColumns: leaveColumns,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            );
-                          }),
-                        ),
-                      ),
-                      Container(
-                        width: colWidths[4],
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          border: Border(
-                            left: BorderSide(
-                              color: _lineColor,
-                              width: _thickLine,
-                            ),
-                            right: BorderSide(
-                              color: _lineColor,
-                              width: _thickLine,
-                            ),
-                            bottom: BorderSide(
-                              color: _lineColor,
-                              width: _thickLine,
-                            ),
+                                ],
+                              );
+                            }),
                           ),
                         ),
-                        child: _tableCell(
-                          'LOGISTICS',
-                          rowSpanHeight: bodyHeight,
-                          columnWidth: colWidths[4],
-                          nameScale: nameScale,
-                          leaveColumns: leaveColumns,
-                        ),
-                      ),
-                      Container(
-                        width: colWidths[5],
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          border: Border(
-                            bottom: BorderSide(
-                              color: _lineColor,
-                              width: _thickLine,
+                        Container(
+                          width: colWidths[4],
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            border: Border(
+                              left: BorderSide(
+                                color: _lineColor,
+                                width: _thickLine,
+                              ),
+                              right: BorderSide(
+                                color: _lineColor,
+                                width: _thickLine,
+                              ),
+                              bottom: BorderSide(
+                                color: _lineColor,
+                                width: _thickLine,
+                              ),
                             ),
                           ),
+                          child: _tableCell(
+                            'LOGISTICS',
+                            rowSpanHeight: bodyHeight,
+                            columnWidth: colWidths[4],
+                            nameScale: nameScale,
+                            leaveColumns: leaveColumns,
+                          ),
                         ),
-                        child: _tableCell(
-                          'LEAVE',
-                          rowSpanHeight: bodyHeight,
-                          columnWidth: colWidths[5],
-                          nameScale: nameScale,
-                          leaveColumns: leaveColumns,
+                        Container(
+                          width: colWidths[5],
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            border: Border(
+                              bottom: BorderSide(
+                                color: _lineColor,
+                                width: _thickLine,
+                              ),
+                            ),
+                          ),
+                          child: _tableCell(
+                            'LEAVE',
+                            rowSpanHeight: bodyHeight,
+                            columnWidth: colWidths[5],
+                            nameScale: nameScale,
+                            leaveColumns: leaveColumns,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -2144,11 +2400,14 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       builder: (_) => Positioned(
         left: -10000,
         top: -10000,
-        child: Material(
-          color: Colors.white,
-          child: RepaintBoundary(
-            key: offscreenKey,
-            child: _buildFullPrintableBoard(),
+        child: SizedBox(
+          width: _lastEffectiveLogicalWidth + 48,
+          child: Material(
+            color: Colors.white,
+            child: RepaintBoundary(
+              key: offscreenKey,
+              child: _buildFullPrintableBoard(),
+            ),
           ),
         ),
       ),
@@ -2567,7 +2826,6 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   }
 
   Future<void> _assignHeaderSlotStaffDialog() async {
-    final nameController = TextEditingController();
     final allStaff = <StaffTag>[];
     for (final list in board.values) {
       for (final s in list) {
@@ -2577,86 +2835,14 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       }
     }
 
-    final picked = await showDialog<Object>(
+    final picked = await showLandscapeStaffInputDialog(
       context: context,
-      builder: (dialogContext) {
-        final maxH = MediaQuery.sizeOf(dialogContext).height * 0.42;
-        return AlertDialog(
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 8,
-          ),
-          contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-          titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          title: const Text(
-            '選擇或新增一樓表頭人名',
-            style: TextStyle(fontSize: 16),
-          ),
-          content: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 360,
-              maxHeight: maxH.clamp(96.0, 260.0),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextField(
-                    controller: nameController,
-                    autofocus: true,
-                    decoration: const InputDecoration(
-                      labelText: '直接輸入新名字',
-                      hintText: '例如：李子瑄',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    '或從現有人員選擇：',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: allStaff.map((s) {
-                      return ActionChip(
-                        visualDensity: VisualDensity.compact,
-                        label: Text(
-                          s.name,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        onPressed: () => Navigator.pop(dialogContext, s),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('取消'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final v = nameController.text.trim();
-                if (v.isEmpty) return;
-                Navigator.pop(dialogContext, v);
-              },
-              child: const Text('放入'),
-            ),
-          ],
-        );
-      },
+      title: '選擇或新增一樓表頭人名',
+      fieldLabel: '直接輸入新名字',
+      fieldHint: '例如：李子瑄',
+      confirmLabel: '放入',
+      existingStaff: allStaff,
     );
-
-    final typedName = nameController.text.trim();
-    nameController.dispose();
 
     if (picked == null || !mounted) return;
     setState(() {
@@ -2675,10 +2861,8 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         } else {
           board['HEADER|一樓'] = [picked];
         }
-      } else if (picked is String && picked.isNotEmpty) {
-        board['HEADER|一樓'] = [StaffTag(name: picked)];
-      } else if (typedName.isNotEmpty) {
-        board['HEADER|一樓'] = [StaffTag(name: typedName)];
+      } else if (picked is String && picked.trim().isNotEmpty) {
+        board['HEADER|一樓'] = [StaffTag(name: picked.trim())];
       }
       _saveCurrentDay();
     });
@@ -3228,99 +3412,19 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   }
 
   Future<void> _addStaffDialog() async {
-    final nameController = TextEditingController();
-    Color selectedColor = _magnetPalette.first;
-
-    final added = await showDialog<bool>(
+    final result = await showLandscapeStaffInputDialog(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (pickerContext, setDialogState) {
-          final maxH = MediaQuery.sizeOf(dialogContext).height * 0.42;
-          return AlertDialog(
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 8,
-            ),
-            contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-            titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            title: const Text('新增人員', style: TextStyle(fontSize: 16)),
-            content: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: 340,
-                maxHeight: maxH.clamp(92.0, 240.0),
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextField(
-                      controller: nameController,
-                      autofocus: true,
-                      decoration: const InputDecoration(
-                        labelText: '姓名',
-                        hintText: '例如：王小明',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      '磁鐵顏色：',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: _magnetPalette.map((c) {
-                        final isSelected = c == selectedColor;
-                        return InkWell(
-                          onTap: () => setDialogState(() => selectedColor = c),
-                          child: Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: c,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected
-                                    ? Colors.black
-                                    : Colors.black26,
-                                width: isSelected ? 2.5 : 1,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('取消'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  if (nameController.text.trim().isEmpty) return;
-                  Navigator.pop(dialogContext, true);
-                },
-                child: const Text('加入'),
-              ),
-            ],
-          );
-        },
-      ),
+      title: '新增人員',
+      fieldLabel: '姓名',
+      fieldHint: '例如：王小明',
+      confirmLabel: '加入',
+      palette: _magnetPalette,
     );
 
-    final name = nameController.text.trim();
-    nameController.dispose();
-
-    if (added != true || name.isEmpty || !mounted) return;
+    if (result is! ({String name, Color color}) || !mounted) return;
+    final name = result.name.trim();
+    final selectedColor = result.color;
+    if (name.isEmpty) return;
 
     final normalizedInput = _normalizeName(name);
     final duplicateLocations = <String>[];
@@ -3809,8 +3913,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                   _logicalBoardWidth,
                   _logicalBoardWidth + (leaveWeight - 1.85) * 68,
                 );
-                final innerLogicalWidth =
-                    effectiveLogicalWidth - _thickLine * 2;
+                final innerLogicalWidth = effectiveLogicalWidth - _thickLine * 2;
                 final colWidths = _computeColumnWidths(
                   innerLogicalWidth,
                   leaveColumns: leaveColumns,
