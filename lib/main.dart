@@ -1111,6 +1111,14 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   late int nightCount;
   late String headerSlotTime;
 
+  double _lastEffectiveLogicalWidth = _logicalBoardWidth;
+  double _lastLogicalTotalHeight = 520.0;
+  double _lastBodyHeight = 360.0;
+  int _lastLeaveColumns = 2;
+  double _lastNameScale = 1.2;
+  List<double> _lastColWidths = const [90, 260, 120, 110, 80, 130];
+  List<double> _lastRowHeights = const [90];
+
   static const double _headerHeight = 46;
   static const double _rowMinHeight = 84;
   static const Color _lineColor = Colors.black;
@@ -1873,12 +1881,12 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   }
 
   Future<void> _confirmScheduledAndCapture() async {
-    final saved = await _captureBoardScreenshot();
+    final finalized = await _captureBoardScreenshot();
     if (!mounted) return;
 
     setState(() {
       _saveCurrentDay(
-        nextStatus: saved
+        nextStatus: finalized
             ? ScheduleStatus.scheduled
             : ScheduleStatus.scheduling,
       );
@@ -1896,6 +1904,283 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     final m = currentDate.month.toString().padLeft(2, '0');
     final d = currentDate.day.toString().padLeft(2, '0');
     return 'shift_$y$m${d}_${widget.department}';
+  }
+
+  Widget _buildFullPrintableBoard() {
+    final colWidths = _lastColWidths;
+    final rowHeights = _lastRowHeights;
+    final bodyHeight = _lastBodyHeight;
+    final leaveColumns = _lastLeaveColumns;
+    final nameScale = _lastNameScale;
+    final leftTableWidth =
+        colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3];
+
+    return Container(
+      width: _lastEffectiveLogicalWidth,
+      color: Colors.white,
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: _lineColor, width: _thickLine),
+              ),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  dateLabel,
+                  style: const TextStyle(
+                    color: Color(0xFF0284C7),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 19,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFDCFCE7),
+                    border: Border.all(
+                      color: const Color(0xFF16A34A),
+                      width: 0.9,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    '已排班',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF15803D),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${widget.branchName} · ${widget.operatorName}',
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+                const Spacer(),
+                Text(
+                  '中午：$lunchCount  晚上：$nightCount',
+                  style: const TextStyle(
+                    color: Color(0xFF0284C7),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: _lineColor, width: _thickLine),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: _headerHeight,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _headerCell('時間', width: colWidths[0]),
+                      _floorHeaderWithSlot(
+                        width: colWidths[1],
+                        nameScale: nameScale,
+                      ),
+                      _headerCell('二樓', width: colWidths[2]),
+                      _headerCell('三樓', width: colWidths[3]),
+                      _headerCell('後勤', width: colWidths[4]),
+                      _headerCell(
+                        '休假',
+                        width: colWidths[5],
+                        showRightBorder: false,
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(
+                  height: _thickLine,
+                  thickness: _thickLine,
+                  color: _lineColor,
+                ),
+                SizedBox(
+                  height: bodyHeight,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        width: leftTableWidth,
+                        child: Table(
+                          border: const TableBorder(
+                            verticalInside: BorderSide(
+                              color: _lineColor,
+                              width: _thickLine,
+                            ),
+                            horizontalInside: BorderSide(
+                              color: _lineColor,
+                              width: _thinLine,
+                            ),
+                          ),
+                          columnWidths: {
+                            0: FixedColumnWidth(colWidths[0]),
+                            1: FixedColumnWidth(colWidths[1]),
+                            2: FixedColumnWidth(colWidths[2]),
+                            3: FixedColumnWidth(colWidths[3]),
+                          },
+                          children: List.generate(timeSlots.length, (idx) {
+                            final t = timeSlots[idx];
+                            final rowH = idx < rowHeights.length
+                                ? rowHeights[idx]
+                                : _rowMinHeight;
+                            return TableRow(
+                              children: [
+                                Container(
+                                  constraints: BoxConstraints(minHeight: rowH),
+                                  color: const Color(0xFFF8FAFC),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                    horizontal: 3,
+                                  ),
+                                  child: Center(child: _timeMagnet(idx, t)),
+                                ),
+                                ...zones.asMap().entries.map(
+                                  (e) => TableCell(
+                                    verticalAlignment:
+                                        TableCellVerticalAlignment.fill,
+                                    child: _tableCell(
+                                      '$t|${e.value}',
+                                      rowSpanHeight: rowH,
+                                      columnWidth: colWidths[e.key + 1],
+                                      nameScale: nameScale,
+                                      leaveColumns: leaveColumns,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }),
+                        ),
+                      ),
+                      Container(
+                        width: colWidths[4],
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          border: Border(
+                            left: BorderSide(
+                              color: _lineColor,
+                              width: _thickLine,
+                            ),
+                            right: BorderSide(
+                              color: _lineColor,
+                              width: _thickLine,
+                            ),
+                            bottom: BorderSide(
+                              color: _lineColor,
+                              width: _thickLine,
+                            ),
+                          ),
+                        ),
+                        child: _tableCell(
+                          'LOGISTICS',
+                          rowSpanHeight: bodyHeight,
+                          columnWidth: colWidths[4],
+                          nameScale: nameScale,
+                          leaveColumns: leaveColumns,
+                        ),
+                      ),
+                      Container(
+                        width: colWidths[5],
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          border: Border(
+                            bottom: BorderSide(
+                              color: _lineColor,
+                              width: _thickLine,
+                            ),
+                          ),
+                        ),
+                        child: _tableCell(
+                          'LEAVE',
+                          rowSpanHeight: bodyHeight,
+                          columnWidth: colWidths[5],
+                          nameScale: nameScale,
+                          leaveColumns: leaveColumns,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<Uint8List?> _captureOffscreenBoardPngBytes({
+    required double pixelRatio,
+  }) async {
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null) return null;
+
+    final offscreenKey = GlobalKey();
+    final completer = Completer<Uint8List?>();
+    late OverlayEntry entry;
+
+    entry = OverlayEntry(
+      builder: (_) => Positioned(
+        left: -10000,
+        top: -10000,
+        child: Material(
+          color: Colors.white,
+          child: RepaintBoundary(
+            key: offscreenKey,
+            child: _buildFullPrintableBoard(),
+          ),
+        ),
+      ),
+    );
+
+    overlay.insert(entry);
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      await Future<void>.delayed(const Duration(milliseconds: 32));
+      final boundary =
+          offscreenKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) {
+        completer.complete(null);
+      } else {
+        final ui.Image image = await boundary.toImage(pixelRatio: pixelRatio);
+        try {
+          final ByteData? data = await image.toByteData(
+            format: ui.ImageByteFormat.png,
+          );
+          completer.complete(data?.buffer.asUint8List());
+        } finally {
+          image.dispose();
+        }
+      }
+    } catch (_) {
+      completer.complete(null);
+    } finally {
+      entry.remove();
+    }
+
+    return completer.future;
   }
 
   Future<Uint8List?> _captureSingleBoundaryPngBytes({
@@ -1927,6 +2212,12 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   }
 
   Future<Uint8List?> _captureBoardPngBytes({required double pixelRatio}) async {
+    final offscreen = await _captureOffscreenBoardPngBytes(
+      pixelRatio: pixelRatio,
+    );
+    if (offscreen != null && offscreen.isNotEmpty) {
+      return offscreen;
+    }
     return _captureSingleBoundaryPngBytes(pixelRatio: pixelRatio);
   }
 
@@ -1981,33 +2272,36 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     }
   }
 
-  Future<void> _sharePngToLine(Uint8List pngBytes) async {
+  Future<bool> _sharePngToLine(Uint8List pngBytes) async {
     try {
       final fileName = _buildScreenshotFileName();
       final tempDir = await getTemporaryDirectory();
       final file = File('${tempDir.path}/$fileName.png');
       await file.writeAsBytes(pngBytes, flush: true);
 
-      await Share.shareXFiles(
+      final shareResult = await Share.shareXFiles(
         [XFile(file.path, mimeType: 'image/png')],
         text:
             '$dateLabel ${widget.branchName}${widget.department}排班表（中午：$lunchCount／晚上：$nightCount）',
       );
+      return shareResult.status == ShareResultStatus.success ||
+          shareResult.status == ShareResultStatus.unavailable;
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('分享失敗：$e')));
+      return false;
     }
   }
 
-  Future<bool> _showPngPreviewDialog(Uint8List pngBytes) async {
-    if (!mounted) return false;
+  Future<String?> _showPngPreviewDialog(Uint8List pngBytes) async {
+    if (!mounted) return null;
 
     final fileName = _buildScreenshotFileName();
     final sizeKb = (pngBytes.length / 1024).toStringAsFixed(1);
 
-    final confirmed = await showDialog<bool>(
+    return showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text('班表截圖預覽（$fileName.png）'),
@@ -2064,24 +2358,28 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(dialogContext, 'CANCEL'),
             child: const Text('取消'),
           ),
           OutlinedButton.icon(
-            onPressed: () => _sharePngToLine(pngBytes),
+            onPressed: () async {
+              final ok = await _sharePngToLine(pngBytes);
+              if (!dialogContext.mounted) return;
+              if (ok) {
+                Navigator.pop(dialogContext, 'SHARED');
+              }
+            },
             icon: const Icon(Icons.share, size: 18),
             label: const Text('分享至 LINE'),
           ),
           FilledButton.icon(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(dialogContext, 'SAVE'),
             icon: const Icon(Icons.save_alt, size: 18),
             label: const Text('存入相簿'),
           ),
         ],
       ),
     );
-
-    return confirmed ?? false;
   }
 
   Future<bool> _captureBoardScreenshot() async {
@@ -2119,15 +2417,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         );
       }
 
-      final viewportH = _verticalScrollController.hasClients
-          ? _verticalScrollController.position.viewportDimension
-          : 0.0;
-      final maxScroll = _verticalScrollController.hasClients
-          ? _verticalScrollController.position.maxScrollExtent
-          : 0.0;
-      final estimatedHeight = math.max(viewportH, viewportH + maxScroll);
-      final pixelRatio = _resolveCapturePixelRatio(estimatedHeight);
-
+      final pixelRatio = _resolveCapturePixelRatio(_lastLogicalTotalHeight);
       final pngBytes = await _captureBoardPngBytes(pixelRatio: pixelRatio);
 
       if (dialogOpened) {
@@ -2145,10 +2435,17 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         return false;
       }
 
-      final shouldSave = await _showPngPreviewDialog(pngBytes);
+      final action = await _showPngPreviewDialog(pngBytes);
       if (!mounted) return false;
 
-      if (!shouldSave) {
+      if (action == 'SHARED') {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('已分享至 LINE 並標記為已排班')),
+        );
+        return true;
+      }
+
+      if (action != 'SAVE') {
         messenger.showSnackBar(
           const SnackBar(content: Text('已取消存入相簿，仍保留為排班中')),
         );
@@ -2282,60 +2579,80 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
 
     final picked = await showDialog<Object>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('選擇或新增一樓表頭人名'),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320, maxHeight: 280),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  controller: nameController,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                    labelText: '直接輸入新名字',
-                    hintText: '例如：李子瑄',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+      builder: (dialogContext) {
+        final maxH = MediaQuery.sizeOf(dialogContext).height * 0.42;
+        return AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
+          contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          title: const Text(
+            '選擇或新增一樓表頭人名',
+            style: TextStyle(fontSize: 16),
+          ),
+          content: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 360,
+              maxHeight: maxH.clamp(96.0, 260.0),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: nameController,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      labelText: '直接輸入新名字',
+                      hintText: '例如：李子瑄',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  '或從現有人員選擇：',
-                  style: TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: allStaff.map((s) {
-                    return ActionChip(
-                      label: Text(s.name, style: const TextStyle(fontSize: 12)),
-                      onPressed: () => Navigator.pop(dialogContext, s),
-                    );
-                  }).toList(),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  const Text(
+                    '或從現有人員選擇：',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: allStaff.map((s) {
+                      return ActionChip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text(
+                          s.name,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        onPressed: () => Navigator.pop(dialogContext, s),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final v = nameController.text.trim();
-              if (v.isEmpty) return;
-              Navigator.pop(dialogContext, v);
-            },
-            child: const Text('放入'),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final v = nameController.text.trim();
+                if (v.isEmpty) return;
+                Navigator.pop(dialogContext, v);
+              },
+              child: const Text('放入'),
+            ),
+          ],
+        );
+      },
     );
 
     final typedName = nameController.text.trim();
@@ -2918,11 +3235,22 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (pickerContext, setDialogState) {
+          final maxH = MediaQuery.sizeOf(dialogContext).height * 0.42;
           return AlertDialog(
-            title: const Text('新增人員'),
-            content: SingleChildScrollView(
-              child: SizedBox(
-                width: 300,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 8,
+            ),
+            contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            title: const Text('新增人員', style: TextStyle(fontSize: 16)),
+            content: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 340,
+                maxHeight: maxH.clamp(92.0, 240.0),
+              ),
+              child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2937,21 +3265,22 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                         isDense: true,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     const Text(
                       '磁鐵顏色：',
                       style: TextStyle(fontSize: 12, color: Colors.black54),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Wrap(
                       spacing: 8,
+                      runSpacing: 6,
                       children: _magnetPalette.map((c) {
                         final isSelected = c == selectedColor;
                         return InkWell(
                           onTap: () => setDialogState(() => selectedColor = c),
                           child: Container(
-                            width: 26,
-                            height: 26,
+                            width: 24,
+                            height: 24,
                             decoration: BoxDecoration(
                               color: c,
                               shape: BoxShape.circle,
@@ -3533,6 +3862,14 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                     _headerHeight + _thickLine + bodyHeight + _thickLine * 2;
                 final finalScaledHeight = logicalTotalHeight * scale;
 
+                _lastEffectiveLogicalWidth = effectiveLogicalWidth;
+                _lastLogicalTotalHeight = logicalTotalHeight;
+                _lastBodyHeight = bodyHeight;
+                _lastLeaveColumns = leaveColumns;
+                _lastNameScale = nameScale;
+                _lastColWidths = List<double>.from(colWidths);
+                _lastRowHeights = List<double>.from(rowHeights);
+
                 return SingleChildScrollView(
                   controller: _verticalScrollController,
                   physics: needsScroll
@@ -3617,18 +3954,12 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                                           SizedBox(
                                             width: leftTableWidth,
                                             child: Table(
-                                              border: TableBorder(
-                                                verticalInside:
-                                                    const BorderSide(
-                                                      color: _lineColor,
-                                                      width: _thickLine,
-                                                    ),
-                                                horizontalInside:
-                                                    const BorderSide(
-                                                      color: _lineColor,
-                                                      width: _thinLine,
-                                                    ),
-                                                bottom: const BorderSide(
+                                              border: const TableBorder(
+                                                verticalInside: BorderSide(
+                                                  color: _lineColor,
+                                                  width: _thickLine,
+                                                ),
+                                                horizontalInside: BorderSide(
                                                   color: _lineColor,
                                                   width: _thinLine,
                                                 ),
@@ -3716,6 +4047,10 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                                                   color: _lineColor,
                                                   width: _thickLine,
                                                 ),
+                                                bottom: BorderSide(
+                                                  color: _lineColor,
+                                                  width: _thickLine,
+                                                ),
                                               ),
                                             ),
                                             child: _tableCell(
@@ -3728,7 +4063,15 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                                           ),
                                           Container(
                                             width: colWidths[5],
-                                            color: Colors.white,
+                                            decoration: const BoxDecoration(
+                                              color: Colors.white,
+                                              border: Border(
+                                                bottom: BorderSide(
+                                                  color: _lineColor,
+                                                  width: _thickLine,
+                                                ),
+                                              ),
+                                            ),
                                             child: _tableCell(
                                               'LEAVE',
                                               rowSpanHeight: bodyHeight,
