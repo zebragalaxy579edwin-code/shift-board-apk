@@ -1111,7 +1111,6 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   late int nightCount;
   late String headerSlotTime;
 
-  static const double _captureHeaderHeight = 0;
   static const double _headerHeight = 46;
   static const double _rowMinHeight = 84;
   static const Color _lineColor = Colors.black;
