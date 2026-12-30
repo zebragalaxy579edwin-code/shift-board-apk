@@ -3325,382 +3325,423 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
 
     return RepaintBoundary(
       key: _boardCaptureKey,
-      child: Scaffold(
-        resizeToAvoidBottomInset: true,
-        backgroundColor: Colors.white,
-        appBar: AppBar(
+      child: ColoredBox(
+        color: Colors.white,
+        child: Scaffold(
+          extendBody: false,
+          resizeToAvoidBottomInset: true,
           backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
-          elevation: 0,
-          bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(2),
-            child: Divider(height: 2, thickness: 2, color: Colors.black),
-          ),
-          title: Row(
-            children: [
-              Tooltip(
-                message: '點擊修改日期',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(4),
-                  onTap: _editDateDialog,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 4,
-                    ),
-                    child: Text(
-                      dateLabel,
-                      style: TextStyle(
-                        color: const Color(0xFF0284C7),
-                        fontWeight: FontWeight.bold,
-                        fontSize: isNarrowAppBar ? 15 : 19.8,
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.white,
+            elevation: 0,
+            bottom: const PreferredSize(
+              preferredSize: Size.fromHeight(2),
+              child: Divider(height: 2, thickness: 2, color: Colors.black),
+            ),
+            title: Row(
+              children: [
+                Tooltip(
+                  message: '點擊修改日期',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(4),
+                    onTap: _editDateDialog,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        dateLabel,
+                        style: TextStyle(
+                          color: const Color(0xFF0284C7),
+                          fontWeight: FontWeight.bold,
+                          fontSize: isNarrowAppBar ? 15 : 19.8,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Tooltip(
-                message: _scheduleStatus == ScheduleStatus.scheduling
-                    ? '點擊標記為已排班並預覽截圖'
-                    : '排班狀態',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: _scheduleStatus == ScheduleStatus.scheduling
-                      ? _confirmScheduledAndCapture
-                      : null,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusBgColor,
-                      border: Border.all(color: statusBorderColor, width: 0.9),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      statusLabel,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: statusTextColor,
+                const SizedBox(width: 4),
+                Tooltip(
+                  message: _scheduleStatus == ScheduleStatus.scheduling
+                      ? '點擊標記為已排班並預覽截圖'
+                      : '排班狀態',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: _scheduleStatus == ScheduleStatus.scheduling
+                        ? _confirmScheduledAndCapture
+                        : null,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusBgColor,
+                        border: Border.all(
+                          color: statusBorderColor,
+                          width: 0.9,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        statusLabel,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: statusTextColor,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  '${widget.branchName} · ${widget.operatorName}',
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    '${widget.branchName} · ${widget.operatorName}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
                 ),
-              ),
-              if (!isNarrowAppBar)
-                Expanded(
-                  child: Center(
-                    child: Tooltip(
-                      message: '點擊修改午晚人數',
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(4),
-                        onTap: _editHeadcountDialog,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          child: Text(
-                            '中午：$lunchCount  晚上：$nightCount',
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF0284C7),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                if (!isNarrowAppBar)
+                  Expanded(
+                    child: Center(
+                      child: Tooltip(
+                        message: '點擊修改午晚人數',
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(4),
+                          onTap: _editHeadcountDialog,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            child: Text(
+                              '中午：$lunchCount  晚上：$nightCount',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF0284C7),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
+              ],
+            ),
+            actions: [
+              if (isNarrowAppBar)
+                IconButton(
+                  tooltip: '修改午晚人數（午$lunchCount / 晚$nightCount）',
+                  onPressed: _editHeadcountDialog,
+                  icon: const Icon(Icons.groups_2_outlined, size: 20),
                 ),
+              IconButton(
+                tooltip: '切換登入／班別',
+                onPressed: _backToLogin,
+                icon: const Icon(Icons.logout, size: 20),
+              ),
+              IconButton(
+                tooltip: '新增人員',
+                onPressed: _addStaffDialog,
+                icon: const Icon(Icons.person_add, size: 20),
+              ),
+              IconButton(
+                tooltip: '重設班表',
+                onPressed: _confirmResetToLeave,
+                icon: const Icon(Icons.refresh, size: 20),
+              ),
             ],
           ),
-          actions: [
-            if (isNarrowAppBar)
-              IconButton(
-                tooltip: '修改午晚人數（午$lunchCount / 晚$nightCount）',
-                onPressed: _editHeadcountDialog,
-                icon: const Icon(Icons.groups_2_outlined, size: 20),
-              ),
-            IconButton(
-              tooltip: '切換登入／班別',
-              onPressed: _backToLogin,
-              icon: const Icon(Icons.logout, size: 20),
-            ),
-            IconButton(
-              tooltip: '新增人員',
-              onPressed: _addStaffDialog,
-              icon: const Icon(Icons.person_add, size: 20),
-            ),
-            IconButton(
-              tooltip: '重設班表',
-              onPressed: _confirmResetToLeave,
-              icon: const Icon(Icons.refresh, size: 20),
-            ),
-          ],
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(2),
-          child: LayoutBuilder(
-            builder: (bodyContext, constraints) {
-              final availW = math.max(120.0, constraints.maxWidth);
-              final availH = math.max(120.0, constraints.maxHeight);
+          body: Padding(
+            padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
+            child: LayoutBuilder(
+              builder: (bodyContext, constraints) {
+                final availW = math.max(120.0, constraints.maxWidth);
+                final availH = math.max(120.0, constraints.maxHeight);
 
-              final leaveList = board['LEAVE'] ?? const <StaffTag>[];
-              final leaveCount = leaveList.length;
-              final leaveColumns = _computeLeaveColumns(
-                leaveCount,
-                isLandscape: isLandscape,
-                availWidth: availW,
-              );
-              final leaveWeight = _computeLeaveWeight(leaveColumns);
-              final leaveRows = leaveCount == 0
-                  ? 1
-                  : (leaveCount / leaveColumns).ceil();
+                final leaveList = board['LEAVE'] ?? const <StaffTag>[];
+                final leaveCount = leaveList.length;
+                final leaveColumns = _computeLeaveColumns(
+                  leaveCount,
+                  isLandscape: isLandscape,
+                  availWidth: availW,
+                );
+                final leaveWeight = _computeLeaveWeight(leaveColumns);
+                final leaveRows = leaveCount == 0
+                    ? 1
+                    : (leaveCount / leaveColumns).ceil();
 
-              final effectiveLogicalWidth = math.max(
-                _logicalBoardWidth,
-                _logicalBoardWidth + (leaveWeight - 1.85) * 68,
-              );
-              final innerLogicalWidth = effectiveLogicalWidth - _thickLine * 2;
-              final colWidths = _computeColumnWidths(
-                innerLogicalWidth,
-                leaveColumns: leaveColumns,
-              );
-              final leftTableWidth =
-                  colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3];
+                final effectiveLogicalWidth = math.max(
+                  _logicalBoardWidth,
+                  _logicalBoardWidth + (leaveWeight - 1.85) * 68,
+                );
+                final innerLogicalWidth =
+                    effectiveLogicalWidth - _thickLine * 2;
+                final colWidths = _computeColumnWidths(
+                  innerLogicalWidth,
+                  leaveColumns: leaveColumns,
+                );
+                final leftTableWidth =
+                    colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3];
 
-              final rowHeights = timeSlots
-                  .map((t) => _estimateRowHeight(t, colWidths))
-                  .toList();
-              final slotsTotalHeight =
-                  rowHeights.fold<double>(0.0, (a, b) => a + b) +
-                  math.max(0, timeSlots.length - 1) * _thinLine;
+                final rowHeights = timeSlots
+                    .map((t) => _estimateRowHeight(t, colWidths))
+                    .toList();
+                final slotsTotalHeight =
+                    rowHeights.fold<double>(0.0, (a, b) => a + b) +
+                    math.max(0, timeSlots.length - 1) * _thinLine;
 
-              final logisticsCount = board['LOGISTICS']?.length ?? 0;
-              final contentBodyHeight = math.max(
-                slotsTotalHeight,
-                math.max(leaveRows * 54.0, logisticsCount * 64.0) + 28,
-              );
-              final baseLogicalHeight =
-                  _headerHeight +
-                  _thickLine +
-                  contentBodyHeight +
-                  _thickLine * 2;
+                final logisticsCount = board['LOGISTICS']?.length ?? 0;
+                final contentBodyHeight = math.max(
+                  slotsTotalHeight,
+                  math.max(leaveRows * 54.0, logisticsCount * 64.0) + 28,
+                );
+                final baseLogicalHeight =
+                    _headerHeight +
+                    _thickLine +
+                    contentBodyHeight +
+                    _thickLine * 2;
 
-              final widthScale = availW / effectiveLogicalWidth;
-              final heightScale = availH / baseLogicalHeight;
+                final widthScale = availW / effectiveLogicalWidth;
+                final heightScale = availH / baseLogicalHeight;
 
-              final scale = isLandscape
-                  ? math
-                        .min(
-                          widthScale,
-                          math.max(heightScale, widthScale * 0.96),
-                        )
-                        .clamp(0.25, 1.35)
-                  : widthScale.clamp(0.25, 1.0);
+                final scale = isLandscape
+                    ? math
+                          .min(
+                            widthScale,
+                            math.max(heightScale, widthScale * 0.96),
+                          )
+                          .clamp(0.25, 1.35)
+                    : widthScale.clamp(0.25, 1.0);
 
-              final scaledWidth = effectiveLogicalWidth * scale;
-              final scaledContentHeight = baseLogicalHeight * scale;
-              final needsScroll = scaledContentHeight > availH + 0.5;
+                final scaledWidth = effectiveLogicalWidth * scale;
+                final scaledContentHeight = baseLogicalHeight * scale;
+                final needsScroll = scaledContentHeight > availH + 0.5;
 
-              final bodyHeight = (!needsScroll && isLandscape)
-                  ? math.max(
-                      contentBodyHeight,
-                      (availH / scale) - _headerHeight - _thickLine * 4,
-                    )
-                  : contentBodyHeight;
-              final logicalTotalHeight =
-                  _headerHeight + _thickLine + bodyHeight + _thickLine * 2;
-              final finalScaledHeight = logicalTotalHeight * scale;
+                final bodyHeight = (!needsScroll && isLandscape)
+                    ? math.max(
+                        contentBodyHeight,
+                        (availH / scale) - _headerHeight - _thickLine * 4,
+                      )
+                    : contentBodyHeight;
+                final logicalTotalHeight =
+                    _headerHeight + _thickLine + bodyHeight + _thickLine * 2;
+                final finalScaledHeight = logicalTotalHeight * scale;
 
-              return SingleChildScrollView(
-                controller: _verticalScrollController,
-                physics: needsScroll
-                    ? const ClampingScrollPhysics()
-                    : const NeverScrollableScrollPhysics(),
-                child: SizedBox(
-                  width: availW,
-                  height: math.max(availH, finalScaledHeight),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      width: scaledWidth,
-                      height: finalScaledHeight,
-                      child: OverflowBox(
-                        alignment: Alignment.topCenter,
-                        minWidth: effectiveLogicalWidth,
-                        maxWidth: effectiveLogicalWidth,
-                        minHeight: logicalTotalHeight,
-                        maxHeight: logicalTotalHeight,
-                        child: Transform.scale(
-                          scale: scale,
+                return SingleChildScrollView(
+                  controller: _verticalScrollController,
+                  physics: needsScroll
+                      ? const ClampingScrollPhysics()
+                      : const NeverScrollableScrollPhysics(),
+                  child: SizedBox(
+                    width: availW,
+                    height: math.max(availH, finalScaledHeight),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        width: scaledWidth,
+                        height: finalScaledHeight,
+                        child: OverflowBox(
                           alignment: Alignment.topCenter,
-                          child: SizedBox(
-                            width: effectiveLogicalWidth,
-                            height: logicalTotalHeight,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(
-                                  color: _lineColor,
-                                  width: _thickLine,
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SizedBox(
-                                    height: _headerHeight,
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        _headerCell('時間', width: colWidths[0]),
-                                        _floorHeaderWithSlot(
-                                          width: colWidths[1],
-                                          nameScale: nameScale,
-                                        ),
-                                        _headerCell('二樓', width: colWidths[2]),
-                                        _headerCell('三樓', width: colWidths[3]),
-                                        _headerCell('後勤', width: colWidths[4]),
-                                        _headerCell(
-                                          '休假',
-                                          width: colWidths[5],
-                                          showRightBorder: false,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const Divider(
-                                    height: _thickLine,
-                                    thickness: _thickLine,
+                          minWidth: effectiveLogicalWidth,
+                          maxWidth: effectiveLogicalWidth,
+                          minHeight: logicalTotalHeight,
+                          maxHeight: logicalTotalHeight,
+                          child: Transform.scale(
+                            scale: scale,
+                            alignment: Alignment.topCenter,
+                            child: SizedBox(
+                              width: effectiveLogicalWidth,
+                              height: logicalTotalHeight,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(
                                     color: _lineColor,
+                                    width: _thickLine,
                                   ),
-                                  SizedBox(
-                                    height: bodyHeight,
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        SizedBox(
-                                          width: leftTableWidth,
-                                          child: Table(
-                                            border: TableBorder(
-                                              verticalInside: const BorderSide(
-                                                color: _lineColor,
-                                                width: _thickLine,
-                                              ),
-                                              horizontalInside:
-                                                  const BorderSide(
-                                                    color: _lineColor,
-                                                    width: _thinLine,
-                                                  ),
-                                            ),
-                                            columnWidths: {
-                                              0: FixedColumnWidth(colWidths[0]),
-                                              1: FixedColumnWidth(colWidths[1]),
-                                              2: FixedColumnWidth(colWidths[2]),
-                                              3: FixedColumnWidth(colWidths[3]),
-                                            },
-                                            children: List.generate(
-                                              timeSlots.length,
-                                              (idx) {
-                                                final t = timeSlots[idx];
-                                                final rowH = rowHeights[idx];
-                                                return TableRow(
-                                                  children: [
-                                                    Container(
-                                                      constraints:
-                                                          BoxConstraints(
-                                                            minHeight: rowH,
-                                                          ),
-                                                      color: const Color(
-                                                        0xFFF8FAFC,
-                                                      ),
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            vertical: 6,
-                                                            horizontal: 3,
-                                                          ),
-                                                      child: Center(
-                                                        child: _timeMagnet(
-                                                          idx,
-                                                          t,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    ...zones.asMap().entries.map(
-                                                      (e) => TableCell(
-                                                        verticalAlignment:
-                                                            TableCellVerticalAlignment
-                                                                .fill,
-                                                        child: _tableCell(
-                                                          '$t|${e.value}',
-                                                          rowSpanHeight: rowH,
-                                                          columnWidth:
-                                                              colWidths[e.key +
-                                                                  1],
-                                                          nameScale: nameScale,
-                                                          leaveColumns:
-                                                              leaveColumns,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                );
-                                              },
-                                            ),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      height: _headerHeight,
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          _headerCell(
+                                            '時間',
+                                            width: colWidths[0],
                                           ),
-                                        ),
-                                        Container(
-                                          width: colWidths[4],
-                                          decoration: const BoxDecoration(
-                                            border: Border(
-                                              left: BorderSide(
-                                                color: _lineColor,
-                                                width: _thickLine,
-                                              ),
-                                              right: BorderSide(
-                                                color: _lineColor,
-                                                width: _thickLine,
-                                              ),
-                                            ),
-                                          ),
-                                          child: _tableCell(
-                                            'LOGISTICS',
-                                            rowSpanHeight: bodyHeight,
-                                            columnWidth: colWidths[4],
+                                          _floorHeaderWithSlot(
+                                            width: colWidths[1],
                                             nameScale: nameScale,
-                                            leaveColumns: leaveColumns,
                                           ),
-                                        ),
-                                        SizedBox(
-                                          width: colWidths[5],
-                                          child: _tableCell(
-                                            'LEAVE',
-                                            rowSpanHeight: bodyHeight,
-                                            columnWidth: colWidths[5],
-                                            nameScale: nameScale,
-                                            leaveColumns: leaveColumns,
+                                          _headerCell(
+                                            '二樓',
+                                            width: colWidths[2],
                                           ),
-                                        ),
-                                      ],
+                                          _headerCell(
+                                            '三樓',
+                                            width: colWidths[3],
+                                          ),
+                                          _headerCell(
+                                            '後勤',
+                                            width: colWidths[4],
+                                          ),
+                                          _headerCell(
+                                            '休假',
+                                            width: colWidths[5],
+                                            showRightBorder: false,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    const Divider(
+                                      height: _thickLine,
+                                      thickness: _thickLine,
+                                      color: _lineColor,
+                                    ),
+                                    SizedBox(
+                                      height: bodyHeight,
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          SizedBox(
+                                            width: leftTableWidth,
+                                            child: Table(
+                                              border: TableBorder(
+                                                verticalInside:
+                                                    const BorderSide(
+                                                      color: _lineColor,
+                                                      width: _thickLine,
+                                                    ),
+                                                horizontalInside:
+                                                    const BorderSide(
+                                                      color: _lineColor,
+                                                      width: _thinLine,
+                                                    ),
+                                                bottom: const BorderSide(
+                                                  color: _lineColor,
+                                                  width: _thinLine,
+                                                ),
+                                              ),
+                                              columnWidths: {
+                                                0: FixedColumnWidth(
+                                                  colWidths[0],
+                                                ),
+                                                1: FixedColumnWidth(
+                                                  colWidths[1],
+                                                ),
+                                                2: FixedColumnWidth(
+                                                  colWidths[2],
+                                                ),
+                                                3: FixedColumnWidth(
+                                                  colWidths[3],
+                                                ),
+                                              },
+                                              children: List.generate(
+                                                timeSlots.length,
+                                                (idx) {
+                                                  final t = timeSlots[idx];
+                                                  final rowH = rowHeights[idx];
+                                                  return TableRow(
+                                                    children: [
+                                                      Container(
+                                                        constraints:
+                                                            BoxConstraints(
+                                                              minHeight: rowH,
+                                                            ),
+                                                        color: const Color(
+                                                          0xFFF8FAFC,
+                                                        ),
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              vertical: 6,
+                                                              horizontal: 3,
+                                                            ),
+                                                        child: Center(
+                                                          child: _timeMagnet(
+                                                            idx,
+                                                            t,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      ...zones
+                                                          .asMap()
+                                                          .entries
+                                                          .map(
+                                                            (e) => TableCell(
+                                                              verticalAlignment:
+                                                                  TableCellVerticalAlignment
+                                                                      .fill,
+                                                              child: _tableCell(
+                                                                '$t|${e.value}',
+                                                                rowSpanHeight:
+                                                                    rowH,
+                                                                columnWidth:
+                                                                    colWidths[e
+                                                                            .key +
+                                                                        1],
+                                                                nameScale:
+                                                                    nameScale,
+                                                                leaveColumns:
+                                                                    leaveColumns,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                    ],
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                          Container(
+                                            width: colWidths[4],
+                                            decoration: const BoxDecoration(
+                                              color: Colors.white,
+                                              border: Border(
+                                                left: BorderSide(
+                                                  color: _lineColor,
+                                                  width: _thickLine,
+                                                ),
+                                                right: BorderSide(
+                                                  color: _lineColor,
+                                                  width: _thickLine,
+                                                ),
+                                              ),
+                                            ),
+                                            child: _tableCell(
+                                              'LOGISTICS',
+                                              rowSpanHeight: bodyHeight,
+                                              columnWidth: colWidths[4],
+                                              nameScale: nameScale,
+                                              leaveColumns: leaveColumns,
+                                            ),
+                                          ),
+                                          Container(
+                                            width: colWidths[5],
+                                            color: Colors.white,
+                                            child: _tableCell(
+                                              'LEAVE',
+                                              rowSpanHeight: bodyHeight,
+                                              columnWidth: colWidths[5],
+                                              nameScale: nameScale,
+                                              leaveColumns: leaveColumns,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -3708,9 +3749,9 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
