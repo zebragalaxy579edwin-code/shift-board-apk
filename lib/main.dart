@@ -967,12 +967,12 @@ class _DigitWheel extends StatelessWidget {
         ),
         SizedBox(
           width: 40,
-          height: 112,
+          height: 84,
           child: CupertinoPicker(
             scrollController: controller,
-            itemExtent: 32,
+            itemExtent: 26,
             useMagnifier: true,
-            magnification: 1.12,
+            magnification: 1.08,
             onSelectedItemChanged: onChanged,
             children: List.generate(
               10,
@@ -980,7 +980,7 @@ class _DigitWheel extends StatelessWidget {
                 child: Text(
                   '$d',
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -2646,82 +2646,94 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
           return AlertDialog(
             insetPadding: const EdgeInsets.symmetric(
               horizontal: 12,
-              vertical: 24,
+              vertical: 16,
             ),
+            contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
             title: const Text('編輯午晚訂位人數'),
-            content: SizedBox(
-              width: 320,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      Text(
-                        '中午：${currentLunch()}',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        '晚上：${currentNight()}',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+            content: SingleChildScrollView(
+              child: SizedBox(
+                width: 320,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _DigitWheel(
-                              controller: lH,
-                              label: '百',
-                              onChanged: (v) =>
-                                  setDialogState(() => lHundreds = v),
-                            ),
-                            _DigitWheel(
-                              controller: lT,
-                              label: '十',
-                              onChanged: (v) => setDialogState(() => lTens = v),
-                            ),
-                            _DigitWheel(
-                              controller: lO,
-                              label: '個',
-                              onChanged: (v) => setDialogState(() => lOnes = v),
-                            ),
-                          ],
+                        Text(
+                          '中午：${currentLunch()}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
-                        const SizedBox(width: 10),
-                        Container(width: 1, height: 100, color: Colors.black12),
-                        const SizedBox(width: 10),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _DigitWheel(
-                              controller: dH,
-                              label: '百',
-                              onChanged: (v) =>
-                                  setDialogState(() => dHundreds = v),
-                            ),
-                            _DigitWheel(
-                              controller: dT,
-                              label: '十',
-                              onChanged: (v) => setDialogState(() => dTens = v),
-                            ),
-                            _DigitWheel(
-                              controller: dO,
-                              label: '個',
-                              onChanged: (v) => setDialogState(() => dOnes = v),
-                            ),
-                          ],
+                        Text(
+                          '晚上：${currentNight()}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _DigitWheel(
+                                controller: lH,
+                                label: '百',
+                                onChanged: (v) =>
+                                    setDialogState(() => lHundreds = v),
+                              ),
+                              _DigitWheel(
+                                controller: lT,
+                                label: '十',
+                                onChanged: (v) =>
+                                    setDialogState(() => lTens = v),
+                              ),
+                              _DigitWheel(
+                                controller: lO,
+                                label: '個',
+                                onChanged: (v) =>
+                                    setDialogState(() => lOnes = v),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 1,
+                            height: 76,
+                            color: Colors.black12,
+                          ),
+                          const SizedBox(width: 8),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _DigitWheel(
+                                controller: dH,
+                                label: '百',
+                                onChanged: (v) =>
+                                    setDialogState(() => dHundreds = v),
+                              ),
+                              _DigitWheel(
+                                controller: dT,
+                                label: '十',
+                                onChanged: (v) =>
+                                    setDialogState(() => dTens = v),
+                              ),
+                              _DigitWheel(
+                                controller: dO,
+                                label: '個',
+                                onChanged: (v) =>
+                                    setDialogState(() => dOnes = v),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             actions: [
@@ -3311,225 +3323,231 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         statusTextColor = const Color(0xFF15803D);
     }
 
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: Colors.white,
-      appBar: AppBar(
+    return RepaintBoundary(
+      key: _boardCaptureKey,
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
         backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(2),
-          child: Divider(height: 2, thickness: 2, color: Colors.black),
-        ),
-        title: Row(
-          children: [
-            Tooltip(
-              message: '點擊修改日期',
-              child: InkWell(
-                borderRadius: BorderRadius.circular(4),
-                onTap: _editDateDialog,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 4,
-                  ),
-                  child: Text(
-                    dateLabel,
-                    style: TextStyle(
-                      color: const Color(0xFF0284C7),
-                      fontWeight: FontWeight.bold,
-                      fontSize: isNarrowAppBar ? 15 : 19.8,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          elevation: 0,
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(2),
+            child: Divider(height: 2, thickness: 2, color: Colors.black),
+          ),
+          title: Row(
+            children: [
+              Tooltip(
+                message: '點擊修改日期',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(4),
+                  onTap: _editDateDialog,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      dateLabel,
+                      style: TextStyle(
+                        color: const Color(0xFF0284C7),
+                        fontWeight: FontWeight.bold,
+                        fontSize: isNarrowAppBar ? 15 : 19.8,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Tooltip(
-              message: _scheduleStatus == ScheduleStatus.scheduling
-                  ? '點擊標記為已排班並預覽截圖'
-                  : '排班狀態',
-              child: InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: _scheduleStatus == ScheduleStatus.scheduling
-                    ? _confirmScheduledAndCapture
-                    : null,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusBgColor,
-                    border: Border.all(color: statusBorderColor, width: 0.9),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    statusLabel,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: statusTextColor,
+              const SizedBox(width: 4),
+              Tooltip(
+                message: _scheduleStatus == ScheduleStatus.scheduling
+                    ? '點擊標記為已排班並預覽截圖'
+                    : '排班狀態',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: _scheduleStatus == ScheduleStatus.scheduling
+                      ? _confirmScheduledAndCapture
+                      : null,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusBgColor,
+                      border: Border.all(color: statusBorderColor, width: 0.9),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: statusTextColor,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                '${widget.branchName} · ${widget.operatorName}',
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Colors.black54),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  '${widget.branchName} · ${widget.operatorName}',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
               ),
-            ),
-            if (!isNarrowAppBar)
-              Expanded(
-                child: Center(
-                  child: Tooltip(
-                    message: '點擊修改午晚人數',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(4),
-                      onTap: _editHeadcountDialog,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          '中午：$lunchCount  晚上：$nightCount',
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF0284C7),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+              if (!isNarrowAppBar)
+                Expanded(
+                  child: Center(
+                    child: Tooltip(
+                      message: '點擊修改午晚人數',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(4),
+                        onTap: _editHeadcountDialog,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          child: Text(
+                            '中午：$lunchCount  晚上：$nightCount',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF0284C7),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
+            ],
+          ),
+          actions: [
+            if (isNarrowAppBar)
+              IconButton(
+                tooltip: '修改午晚人數（午$lunchCount / 晚$nightCount）',
+                onPressed: _editHeadcountDialog,
+                icon: const Icon(Icons.groups_2_outlined, size: 20),
               ),
+            IconButton(
+              tooltip: '切換登入／班別',
+              onPressed: _backToLogin,
+              icon: const Icon(Icons.logout, size: 20),
+            ),
+            IconButton(
+              tooltip: '新增人員',
+              onPressed: _addStaffDialog,
+              icon: const Icon(Icons.person_add, size: 20),
+            ),
+            IconButton(
+              tooltip: '重設班表',
+              onPressed: _confirmResetToLeave,
+              icon: const Icon(Icons.refresh, size: 20),
+            ),
           ],
         ),
-        actions: [
-          if (isNarrowAppBar)
-            IconButton(
-              tooltip: '修改午晚人數（午$lunchCount / 晚$nightCount）',
-              onPressed: _editHeadcountDialog,
-              icon: const Icon(Icons.groups_2_outlined, size: 20),
-            ),
-          IconButton(
-            tooltip: '切換登入／班別',
-            onPressed: _backToLogin,
-            icon: const Icon(Icons.logout, size: 20),
-          ),
-          IconButton(
-            tooltip: '新增人員',
-            onPressed: _addStaffDialog,
-            icon: const Icon(Icons.person_add, size: 20),
-          ),
-          IconButton(
-            tooltip: '重設班表',
-            onPressed: _confirmResetToLeave,
-            icon: const Icon(Icons.refresh, size: 20),
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(2),
-        child: LayoutBuilder(
-          builder: (bodyContext, constraints) {
-            final availW = math.max(120.0, constraints.maxWidth);
-            final availH = math.max(120.0, constraints.maxHeight);
+        body: Padding(
+          padding: const EdgeInsets.all(2),
+          child: LayoutBuilder(
+            builder: (bodyContext, constraints) {
+              final availW = math.max(120.0, constraints.maxWidth);
+              final availH = math.max(120.0, constraints.maxHeight);
 
-            final leaveList = board['LEAVE'] ?? const <StaffTag>[];
-            final leaveCount = leaveList.length;
-            final leaveColumns = _computeLeaveColumns(
-              leaveCount,
-              isLandscape: isLandscape,
-              availWidth: availW,
-            );
-            final leaveWeight = _computeLeaveWeight(leaveColumns);
-            final leaveRows = leaveCount == 0
-                ? 1
-                : (leaveCount / leaveColumns).ceil();
+              final leaveList = board['LEAVE'] ?? const <StaffTag>[];
+              final leaveCount = leaveList.length;
+              final leaveColumns = _computeLeaveColumns(
+                leaveCount,
+                isLandscape: isLandscape,
+                availWidth: availW,
+              );
+              final leaveWeight = _computeLeaveWeight(leaveColumns);
+              final leaveRows = leaveCount == 0
+                  ? 1
+                  : (leaveCount / leaveColumns).ceil();
 
-            final effectiveLogicalWidth = math.max(
-              _logicalBoardWidth,
-              _logicalBoardWidth + (leaveWeight - 1.85) * 68,
-            );
-            final innerLogicalWidth = effectiveLogicalWidth - _thickLine * 2;
-            final colWidths = _computeColumnWidths(
-              innerLogicalWidth,
-              leaveColumns: leaveColumns,
-            );
-            final leftTableWidth =
-                colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3];
+              final effectiveLogicalWidth = math.max(
+                _logicalBoardWidth,
+                _logicalBoardWidth + (leaveWeight - 1.85) * 68,
+              );
+              final innerLogicalWidth = effectiveLogicalWidth - _thickLine * 2;
+              final colWidths = _computeColumnWidths(
+                innerLogicalWidth,
+                leaveColumns: leaveColumns,
+              );
+              final leftTableWidth =
+                  colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3];
 
-            final rowHeights = timeSlots
-                .map((t) => _estimateRowHeight(t, colWidths))
-                .toList();
-            final slotsTotalHeight =
-                rowHeights.fold<double>(0.0, (a, b) => a + b) +
-                math.max(0, timeSlots.length - 1) * _thinLine;
+              final rowHeights = timeSlots
+                  .map((t) => _estimateRowHeight(t, colWidths))
+                  .toList();
+              final slotsTotalHeight =
+                  rowHeights.fold<double>(0.0, (a, b) => a + b) +
+                  math.max(0, timeSlots.length - 1) * _thinLine;
 
-            final logisticsCount = board['LOGISTICS']?.length ?? 0;
-            final contentBodyHeight = math.max(
-              slotsTotalHeight,
-              math.max(leaveRows * 54.0, logisticsCount * 64.0) + 28,
-            );
-            final baseLogicalHeight =
-                _headerHeight + _thickLine + contentBodyHeight + _thickLine * 2;
+              final logisticsCount = board['LOGISTICS']?.length ?? 0;
+              final contentBodyHeight = math.max(
+                slotsTotalHeight,
+                math.max(leaveRows * 54.0, logisticsCount * 64.0) + 28,
+              );
+              final baseLogicalHeight =
+                  _headerHeight +
+                  _thickLine +
+                  contentBodyHeight +
+                  _thickLine * 2;
 
-            final widthScale = availW / effectiveLogicalWidth;
-            final heightScale = availH / baseLogicalHeight;
+              final widthScale = availW / effectiveLogicalWidth;
+              final heightScale = availH / baseLogicalHeight;
 
-            final scale = isLandscape
-                ? math
-                      .min(widthScale, math.max(heightScale, widthScale * 0.96))
-                      .clamp(0.25, 1.35)
-                : widthScale.clamp(0.25, 1.0);
+              final scale = isLandscape
+                  ? math
+                        .min(
+                          widthScale,
+                          math.max(heightScale, widthScale * 0.96),
+                        )
+                        .clamp(0.25, 1.35)
+                  : widthScale.clamp(0.25, 1.0);
 
-            final scaledWidth = effectiveLogicalWidth * scale;
-            final scaledContentHeight = baseLogicalHeight * scale;
-            final needsScroll = scaledContentHeight > availH + 0.5;
+              final scaledWidth = effectiveLogicalWidth * scale;
+              final scaledContentHeight = baseLogicalHeight * scale;
+              final needsScroll = scaledContentHeight > availH + 0.5;
 
-            final bodyHeight = (!needsScroll && isLandscape)
-                ? math.max(
-                    contentBodyHeight,
-                    (availH / scale) - _headerHeight - _thickLine * 4,
-                  )
-                : contentBodyHeight;
-            final logicalTotalHeight =
-                _headerHeight + _thickLine + bodyHeight + _thickLine * 2;
-            final finalScaledHeight = logicalTotalHeight * scale;
+              final bodyHeight = (!needsScroll && isLandscape)
+                  ? math.max(
+                      contentBodyHeight,
+                      (availH / scale) - _headerHeight - _thickLine * 4,
+                    )
+                  : contentBodyHeight;
+              final logicalTotalHeight =
+                  _headerHeight + _thickLine + bodyHeight + _thickLine * 2;
+              final finalScaledHeight = logicalTotalHeight * scale;
 
-            return SingleChildScrollView(
-              controller: _verticalScrollController,
-              physics: needsScroll
-                  ? const ClampingScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
-              child: SizedBox(
-                width: availW,
-                height: math.max(availH, finalScaledHeight),
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: SizedBox(
-                    width: scaledWidth,
-                    height: finalScaledHeight,
-                    child: OverflowBox(
-                      alignment: Alignment.topCenter,
-                      minWidth: effectiveLogicalWidth,
-                      maxWidth: effectiveLogicalWidth,
-                      minHeight: logicalTotalHeight,
-                      maxHeight: logicalTotalHeight,
-                      child: Transform.scale(
-                        scale: scale,
+              return SingleChildScrollView(
+                controller: _verticalScrollController,
+                physics: needsScroll
+                    ? const ClampingScrollPhysics()
+                    : const NeverScrollableScrollPhysics(),
+                child: SizedBox(
+                  width: availW,
+                  height: math.max(availH, finalScaledHeight),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      width: scaledWidth,
+                      height: finalScaledHeight,
+                      child: OverflowBox(
                         alignment: Alignment.topCenter,
-                        child: RepaintBoundary(
-                          key: _boardCaptureKey,
+                        minWidth: effectiveLogicalWidth,
+                        maxWidth: effectiveLogicalWidth,
+                        minHeight: logicalTotalHeight,
+                        maxHeight: logicalTotalHeight,
+                        child: Transform.scale(
+                          scale: scale,
+                          alignment: Alignment.topCenter,
                           child: SizedBox(
                             width: effectiveLogicalWidth,
                             height: logicalTotalHeight,
@@ -3691,9 +3709,9 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
