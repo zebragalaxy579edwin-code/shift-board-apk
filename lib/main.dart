@@ -1338,47 +1338,16 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     int leaveCount, {
     required bool isLandscape,
     double availWidth = double.infinity,
+    int maxColumns = 2,
   }) {
-    if (!isLandscape) {
-      return leaveCount <= 3 ? 1 : 2;
-    }
-
-    int desiredCols;
-    if (leaveCount <= 3) {
-      desiredCols = 1;
-    } else if (leaveCount <= 7) {
-      desiredCols = 2;
-    } else if (leaveCount <= 12) {
-      desiredCols = 3;
-    } else if (leaveCount <= 18) {
-      desiredCols = 4;
-    } else {
-      desiredCols = 5;
-    }
-
-    int maxColsForLandscape = 5;
-    if (availWidth < 720) {
-      maxColsForLandscape = 3;
-    } else if (availWidth < 920) {
-      maxColsForLandscape = 4;
-    }
-
-    return math.min(desiredCols, maxColsForLandscape);
+    if (leaveCount <= 3) return 1;
+    final effectiveMax = maxColumns.clamp(1, 2);
+    if (!isLandscape && availWidth < 460) return 1;
+    return effectiveMax;
   }
 
   double _computeLeaveWeight(int leaveColumns) {
-    switch (leaveColumns) {
-      case 1:
-        return 1.85;
-      case 2:
-        return 2.75;
-      case 3:
-        return 3.65;
-      case 4:
-        return 4.55;
-      default:
-        return 5.45;
-    }
+    return leaveColumns <= 1 ? 1.85 : 2.75;
   }
 
   List<double> _computeColumnWidths(
@@ -3737,7 +3706,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
         ? null
         : (columnWidth - horizontalPad * 2 - gap * (leaveCols - 1));
     final leaveSlotWidth = (isLeave && rawAvail != null && rawAvail > 0)
-        ? (rawAvail / leaveCols).clamp(44.0, 148.0)
+        ? (rawAvail / leaveCols).clamp(56.0, 148.0)
         : null;
 
     return DragTarget<DragPayload>(
