@@ -1,13 +1,23 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:gal/gal.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   runApp(const ShiftBoardApp());
 }
 
@@ -432,6 +442,10 @@ class _LoginGatePageState extends State<LoginGatePage> {
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _rememberBranch = SavedBranchSession.rememberBranch;
     _selectedBranch = SavedBranchSession.normalizeBranch(
       _rememberBranch
@@ -931,6 +945,54 @@ class DragPayload {
   const DragPayload({required this.staff, required this.fromKey});
 }
 
+class _DigitWheel extends StatelessWidget {
+  final FixedExtentScrollController controller;
+  final ValueChanged<int> onChanged;
+  final String label;
+
+  const _DigitWheel({
+    required this.controller,
+    required this.onChanged,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11, color: Colors.black54),
+        ),
+        SizedBox(
+          width: 40,
+          height: 112,
+          child: CupertinoPicker(
+            scrollController: controller,
+            itemExtent: 32,
+            useMagnifier: true,
+            magnification: 1.12,
+            onSelectedItemChanged: onChanged,
+            children: List.generate(
+              10,
+              (d) => Center(
+                child: Text(
+                  '$d',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class ShiftBoardPage extends StatefulWidget {
   final String branchName;
   final String department;
@@ -1049,6 +1111,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   late int nightCount;
   late String headerSlotTime;
 
+  static const double _captureHeaderHeight = 0;
   static const double _headerHeight = 46;
   static const double _rowMinHeight = 84;
   static const Color _lineColor = Colors.black;
@@ -1058,6 +1121,10 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _initData();
   }
 
@@ -1869,10 +1936,9 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('目前為 DartPad 預覽模式'),
+        title: const Text('需要相簿權限'),
         content: const Text(
-          'DartPad 網頁環境無法直接寫入裝置相簿。\n'
-          '若要實際存入相簿，請將程式碼移至 GitHub 專案並注入原生相簿存檔實作。',
+          '請至 Android 設定 → 應用程式 → 權限，允許相簿／儲存空間存取，才能將班表截圖存入相簿。',
         ),
         actions: [
           FilledButton(
@@ -1895,8 +1961,45 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
       return customSaver(pngBytes, fileName);
     }
 
-    final sizeKb = (pngBytes.length / 1024).toStringAsFixed(1);
-    return PngSaveResult.saved('DartPad 記憶體預覽：$fileName.png ($sizeKb KB)');
+    try {
+      final hasAccess = await Gal.hasAccess(toAlbum: true);
+      if (!hasAccess) {
+        final granted = await Gal.requestAccess(toAlbum: true);
+        if (!granted) {
+          return const PngSaveResult.permissionDenied();
+        }
+      }
+
+      await Gal.putImageBytes(pngBytes, name: fileName, album: '海樂軒排班表');
+      return PngSaveResult.saved('相簿 / 海樂軒排班表 / $fileName.png');
+    } on GalException catch (e) {
+      if (e.type == GalExceptionType.accessDenied) {
+        return const PngSaveResult.permissionDenied();
+      }
+      return PngSaveResult.failed(e.type.message);
+    } catch (e) {
+      return PngSaveResult.failed('$e');
+    }
+  }
+
+  Future<void> _sharePngToLine(Uint8List pngBytes) async {
+    try {
+      final fileName = _buildScreenshotFileName();
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/$fileName.png');
+      await file.writeAsBytes(pngBytes, flush: true);
+
+      await Share.shareXFiles(
+        [XFile(file.path, mimeType: 'image/png')],
+        text:
+            '$dateLabel ${widget.branchName}${widget.department}排班表（中午：$lunchCount／晚上：$nightCount）',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('分享失敗：$e')));
+    }
   }
 
   Future<bool> _showPngPreviewDialog(Uint8List pngBytes) async {
@@ -1964,6 +2067,11 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('取消'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => _sharePngToLine(pngBytes),
+            icon: const Icon(Icons.share, size: 18),
+            label: const Text('分享至 LINE'),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -2494,77 +2602,162 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
   }
 
   Future<void> _editHeadcountDialog() async {
-    final lunchController = TextEditingController(text: lunchCount.toString());
-    final nightController = TextEditingController(text: nightCount.toString());
+    int tempLunch = lunchCount.clamp(0, 999);
+    int tempNight = nightCount.clamp(0, 999);
+
+    int lHundreds = tempLunch ~/ 100;
+    int lTens = (tempLunch % 100) ~/ 10;
+    int lOnes = tempLunch % 10;
+
+    int dHundreds = tempNight ~/ 100;
+    int dTens = (tempNight % 100) ~/ 10;
+    int dOnes = tempNight % 10;
+
+    final lH = FixedExtentScrollController(initialItem: lHundreds);
+    final lT = FixedExtentScrollController(initialItem: lTens);
+    final lO = FixedExtentScrollController(initialItem: lOnes);
+
+    final dH = FixedExtentScrollController(initialItem: dHundreds);
+    final dT = FixedExtentScrollController(initialItem: dTens);
+    final dO = FixedExtentScrollController(initialItem: dOnes);
+
+    void syncControllers(int lunchVal, int nightVal) {
+      lHundreds = lunchVal ~/ 100;
+      lTens = (lunchVal % 100) ~/ 10;
+      lOnes = lunchVal % 10;
+      dHundreds = nightVal ~/ 100;
+      dTens = (nightVal % 100) ~/ 10;
+      dOnes = nightVal % 10;
+
+      lH.jumpToItem(lHundreds);
+      lT.jumpToItem(lTens);
+      lO.jumpToItem(lOnes);
+      dH.jumpToItem(dHundreds);
+      dT.jumpToItem(dTens);
+      dO.jumpToItem(dOnes);
+    }
 
     final result = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('編輯午晚訂位人數'),
-        content: SingleChildScrollView(
-          child: SizedBox(
-            width: 280,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: lunchController,
-                  keyboardType: TextInputType.number,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                    labelText: '中午人數',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: nightController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: '晚上人數',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-              ],
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (pickerContext, setDialogState) {
+          int currentLunch() => lHundreds * 100 + lTens * 10 + lOnes;
+          int currentNight() => dHundreds * 100 + dTens * 10 + dOnes;
+
+          return AlertDialog(
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 24,
             ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, '__CLEAR__'),
-            child: const Text('清除人數'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, '__SAVE__'),
-            child: const Text('儲存'),
-          ),
-        ],
+            title: const Text('編輯午晚訂位人數'),
+            content: SizedBox(
+              width: 320,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Text(
+                        '中午：${currentLunch()}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        '晚上：${currentNight()}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _DigitWheel(
+                              controller: lH,
+                              label: '百',
+                              onChanged: (v) =>
+                                  setDialogState(() => lHundreds = v),
+                            ),
+                            _DigitWheel(
+                              controller: lT,
+                              label: '十',
+                              onChanged: (v) => setDialogState(() => lTens = v),
+                            ),
+                            _DigitWheel(
+                              controller: lO,
+                              label: '個',
+                              onChanged: (v) => setDialogState(() => lOnes = v),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 10),
+                        Container(width: 1, height: 100, color: Colors.black12),
+                        const SizedBox(width: 10),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _DigitWheel(
+                              controller: dH,
+                              label: '百',
+                              onChanged: (v) =>
+                                  setDialogState(() => dHundreds = v),
+                            ),
+                            _DigitWheel(
+                              controller: dT,
+                              label: '十',
+                              onChanged: (v) => setDialogState(() => dTens = v),
+                            ),
+                            _DigitWheel(
+                              controller: dO,
+                              label: '個',
+                              onChanged: (v) => setDialogState(() => dOnes = v),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  setDialogState(() => syncControllers(0, 0));
+                },
+                child: const Text('清除人數'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('取消'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  tempLunch = currentLunch();
+                  tempNight = currentNight();
+                  Navigator.pop(dialogContext, '__SAVE__');
+                },
+                child: const Text('儲存'),
+              ),
+            ],
+          );
+        },
       ),
     );
 
-    final parsedLunch = int.tryParse(lunchController.text.trim());
-    final parsedNight = int.tryParse(nightController.text.trim());
-    lunchController.dispose();
-    nightController.dispose();
+    for (final c in [lH, lT, lO, dH, dT, dO]) {
+      c.dispose();
+    }
 
-    if (result == null || !mounted) return;
-
-    if (result == '__CLEAR__') {
+    if (result == '__SAVE__' && mounted) {
       setState(() {
-        lunchCount = 0;
-        nightCount = 0;
-        _saveCurrentDay();
-      });
-    } else if (result == '__SAVE__') {
-      setState(() {
-        if (parsedLunch != null && parsedLunch >= 0) lunchCount = parsedLunch;
-        if (parsedNight != null && parsedNight >= 0) nightCount = parsedNight;
+        lunchCount = tempLunch;
+        nightCount = tempNight;
         _saveCurrentDay();
       });
     }
@@ -3307,7 +3500,7 @@ class _ShiftBoardPageState extends State<ShiftBoardPage> {
             final bodyHeight = (!needsScroll && isLandscape)
                 ? math.max(
                     contentBodyHeight,
-                    (availH / scale) - _headerHeight - _thickLine * 3,
+                    (availH / scale) - _headerHeight - _thickLine * 4,
                   )
                 : contentBodyHeight;
             final logicalTotalHeight =
