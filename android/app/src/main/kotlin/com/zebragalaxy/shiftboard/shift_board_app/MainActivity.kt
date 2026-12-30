@@ -1,4 +1,4 @@
-package com.zebragalaxy.shiftboard.shift_board_app
+package com.zebragalaxy.shiftboard
 
 import io.flutter.embedding.android.FlutterActivity
 
