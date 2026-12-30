@@ -4,6 +4,8 @@ analyzer:
   exclude:
     - build/**
     - .dart_tool/**
+  errors:
+    deprecated_member_use: ignore
 
 linter:
   rules:
