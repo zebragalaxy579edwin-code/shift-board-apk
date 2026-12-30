@@ -96,7 +96,6 @@ jobs:
             echo "ERROR: No debug APK found"
             exit 1
             fi
-          fi
 
       - name: Build Release APK
         if: github.event_name != 'pull_request' && steps.keystore.outputs.has_signing == 'true'
